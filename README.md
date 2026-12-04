@@ -25,6 +25,7 @@ proyecto-estadistica/
 │   └── graficos.py                     # Gráficos Plotly (web) y Matplotlib 300 DPI (informe)
 ├── scripts/
 │   ├── exportar_informe.py             # Exporta tablas CSV y figuras PNG en output/
+│   ├── generar_documento.py            # Genera el informe APA 7 en DOCX
 │   └── analisis.R                      # Análisis completo en R/RStudio (incluye inferencia)
 ├── output/
 │   ├── tablas/                         # Tablas resumen listas para el informe
@@ -32,49 +33,28 @@ proyecto-estadistica/
 │   ├── figuras_R/                      # Gráficos PNG generados con ggplot2 en R
 │   └── resumen_R.txt                   # Resumen completo impreso por analisis.R
 ├── docs/
-│   └── guia_defensa_4_integrantes.md   # Guía de estudio y defensa repartida en 4 bloques
+│   ├── Informe_Final_Transporte_FICCT_APA7.pdf   # Informe final en formato APA 7
+│   ├── Informe_Final_Transporte_FICCT_APA7.docx  # Versión editable del informe
+│   └── guia_defensa_4_integrantes.md             # Guía de estudio y defensa en 4 bloques
 ├── app.py                              # Aplicación web interactiva en Streamlit
+├── requirements.txt
 └── README.md
 ```
 
 ---
 
-## Requisitos y entorno virtual
+## Informe Final (APA 7)
 
-El proyecto utiliza Python con el entorno virtual ya configurado en `./venv` (con `pandas`, `numpy`, `scipy`, `matplotlib`, `seaborn`, `plotly`, `streamlit`, `statsmodels` y `openpyxl`).
+El documento final completo del proyecto (carátula, marco teórico, tabulación, descriptiva, bidimensional, regresión, inferencia, conclusiones y anexos) está disponible listo para leer o imprimir en:
 
-Para activar el entorno virtual manualmente en la terminal:
-
-```bash
-source ./venv/bin/activate
-```
-
----
-
-## Comandos principales
-
-### 1. Regenerar y validar el dataset (`n = 54`)
-```bash
-./venv/bin/python src/generar_datos.py
-```
-
-### 2. Exportar tablas CSV y figuras PNG (300 DPI) para el informe APA 7
-```bash
-./venv/bin/python scripts/exportar_informe.py
-```
-Los archivos se guardan automáticamente en `output/tablas/` y `output/figuras/`.
-
-### 3. Iniciar la aplicación web interactiva en Streamlit
-```bash
-./venv/bin/streamlit run app.py
-```
-Luego abre en tu navegador la URL local que muestra Streamlit (por defecto `http://localhost:8501`).
+- [docs/Informe_Final_Transporte_FICCT_APA7.pdf](docs/Informe_Final_Transporte_FICCT_APA7.pdf)
+- Versión editable: [docs/Informe_Final_Transporte_FICCT_APA7.docx](docs/Informe_Final_Transporte_FICCT_APA7.docx)
 
 ---
 
 ## Ejecución en R / RStudio
 
-El repositorio también incluye el script autónomo [scripts/analisis.R](scripts/analisis.R) pensado para abrir y explicar en **RStudio** (probado en R 4.5.2 con `readr`, `dplyr` y `ggplot2`).
+El análisis estadístico completo (tablas de frecuencia, Sturges, descriptiva, contingencia, Bayes, mínimos cuadrados, distribuciones Binomial/Poisson/Normal, prueba Shapiro-Wilk, intervalos de confianza al 95% y tamaño de muestra) corre de forma autónoma en R mediante [scripts/analisis.R](scripts/analisis.R) (probado en R 4.5.2 con `readr`, `dplyr` y `ggplot2`).
 
 ### Ejecutar desde la terminal
 ```bash
@@ -87,6 +67,37 @@ Rscript scripts/analisis.R
 3. Abre [scripts/analisis.R](scripts/analisis.R) y presiona **Source** (o `Ctrl + Shift + Enter`) para ejecutar todo el análisis paso a paso.
 
 Al finalizar, el script imprime el análisis completo en consola, guarda la salida en `output/resumen_R.txt` y genera 3 gráficos `ggplot2` en `output/figuras_R/`.
+
+---
+
+## Ejecución en Python y Streamlit
+
+### Requisitos y entorno virtual
+
+El proyecto utiliza Python con las librerías listadas en `requirements.txt` (`pandas`, `numpy`, `scipy`, `matplotlib`, `seaborn`, `plotly`, `streamlit`, `statsmodels`, `openpyxl` y `python-docx`).
+
+Para activar el entorno virtual ya creado localmente en la terminal:
+
+```bash
+source ./venv/bin/activate
+```
+
+### 1. Regenerar y validar el dataset (`n = 54`)
+```bash
+./venv/bin/python src/generar_datos.py
+```
+
+### 2. Exportar tablas CSV y figuras PNG (300 DPI)
+```bash
+./venv/bin/python scripts/exportar_informe.py
+```
+Los archivos se guardan automáticamente en `output/tablas/` y `output/figuras/`.
+
+### 3. Iniciar la aplicación web interactiva en Streamlit
+```bash
+./venv/bin/streamlit run app.py
+```
+Luego abre en tu navegador la URL local que muestra Streamlit (por defecto `http://localhost:8501`).
 
 ---
 
