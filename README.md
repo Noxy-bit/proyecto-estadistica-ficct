@@ -1,5 +1,12 @@
 # Análisis Estadístico del Transporte Estudiantil — FICCT (UAGRM)
 
+> ### Acceso rápido para estudiar y probar en vivo
+> - **Página web interactiva en vivo (Vercel):** [https://proyecto-estadistica-ficct.vercel.app](https://proyecto-estadistica-ficct.vercel.app)
+> - **Documentos listos en PDF para estudiar y entregar:**
+>   1. [docs/Informe_Final_Transporte_FICCT_APA7.pdf](docs/Informe_Final_Transporte_FICCT_APA7.pdf) — Informe final APA 7
+>   2. [docs/Guia_Defensa_4_Integrantes.pdf](docs/Guia_Defensa_4_Integrantes.pdf) — Guía de estudio y reparto de defensa
+>   3. [docs/Codigo_Completo_Explicado.pdf](docs/Codigo_Completo_Explicado.pdf) — Documento de todo el código explicado
+
 Proyecto final de la asignatura **Probabilidad y Estadística I (MAT 202)**  
 **Facultad:** Ingeniería en Ciencias de la Computación y Telecomunicaciones (FICCT - UAGRM)  
 **Docente:** Ing. Diego Antequera Virhuez  
@@ -16,6 +23,9 @@ Proyecto final de la asignatura **Probabilidad y Estadística I (MAT 202)**
 
 ```text
 proyecto-estadistica/
+├── web/
+│   ├── index.html                      # Aplicación web estática responsiva (Plotly.js) para Vercel
+│   └── data.json                       # Datos y tablas generados desde CSV y output/tablas/
 ├── data/
 │   └── encuesta_transporte_ficct.csv   # Dataset reproducible de n = 54 encuestas
 ├── src/
@@ -26,6 +36,9 @@ proyecto-estadistica/
 ├── scripts/
 │   ├── exportar_informe.py             # Exporta tablas CSV y figuras PNG en output/
 │   ├── generar_documento.py            # Genera el informe APA 7 en DOCX
+│   ├── generar_doc_codigo.py           # Genera Codigo_Completo_Explicado.docx y .pdf
+│   ├── exportar_guia_pdf.py            # Exporta Guia_Defensa_4_Integrantes.docx y .pdf
+│   ├── generar_web_data.py             # Genera web/data.json para el despliegue estático
 │   └── analisis.R                      # Análisis completo en R/RStudio (incluye inferencia)
 ├── output/
 │   ├── tablas/                         # Tablas resumen listas para el informe
@@ -35,8 +48,14 @@ proyecto-estadistica/
 ├── docs/
 │   ├── Informe_Final_Transporte_FICCT_APA7.pdf   # Informe final en formato APA 7
 │   ├── Informe_Final_Transporte_FICCT_APA7.docx  # Versión editable del informe
-│   └── guia_defensa_4_integrantes.md             # Guía de estudio y defensa en 4 bloques
+│   ├── Guia_Defensa_4_Integrantes.pdf            # Guía de defensa lista para celular/WhatsApp
+│   ├── Guia_Defensa_4_Integrantes.docx           # Versión editable de la guía de defensa
+│   ├── Codigo_Completo_Explicado.pdf             # Código completo explicado paso a paso
+│   ├── Codigo_Completo_Explicado.docx            # Versión editable del código explicado
+│   └── guia_defensa_4_integrantes.md             # Guía original en Markdown
 ├── app.py                              # Aplicación web interactiva en Streamlit
+├── vercel.json                         # Configuración estática de Vercel (outputDirectory: web)
+├── .vercelignore                       # Excluye Python/R/docs para que Vercel publique solo web/
 ├── requirements.txt
 └── README.md
 ```

@@ -1,0 +1,1772 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Proyecto MAT 202 — Transporte FICCT UAGRM</title>
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8"></script>
+  <style>
+    :root {
+      --primary: #1f5a8a;
+      --primary-dark: #153e60;
+      --accent: #d95f02;
+      --green: #1b9e77;
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --border: #dce4ee;
+      --text: #1c2430;
+      --muted: #5a6778;
+      --soft-blue: #eef5fc;
+      --soft-orange: #fff4ec;
+      --soft-green: #eefaf5;
+      --radius: 12px;
+      --shadow: 0 4px 16px rgba(17, 36, 58, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    /* Encabezado */
+    .hero {
+      background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%);
+      color: #ffffff;
+      border-radius: 16px;
+      padding: 22px 24px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+
+    .hero-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      margin-bottom: 8px;
+    }
+
+    .hero h1 {
+      margin: 0 0 6px 0;
+      font-size: clamp(1.25rem, 2.5vw, 1.75rem);
+      line-height: 1.25;
+    }
+
+    .hero-sub {
+      margin: 0;
+      font-size: 0.94rem;
+      color: rgba(255, 255, 255, 0.9);
+    }
+
+    .team-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+      gap: 10px;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .member-pill {
+      background: rgba(255, 255, 255, 0.11);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.84rem;
+    }
+
+    .member-pill strong {
+      display: block;
+      font-size: 0.88rem;
+      color: #ffffff;
+    }
+
+    .member-pill span {
+      color: rgba(255, 255, 255, 0.85);
+      font-size: 0.79rem;
+    }
+
+    /* Pestañas */
+    .tabs-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      border-radius: var(--radius);
+      padding: 12px 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      text-align: center;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.03);
+    }
+
+    .tab-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 6px 14px rgba(31, 90, 138, 0.22);
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    /* Tarjetas y layout */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .section-title {
+      margin: 0 0 6px 0;
+      font-size: 1.2rem;
+      color: var(--primary-dark);
+    }
+
+    .section-desc {
+      margin: 0 0 14px 0;
+      color: var(--muted);
+      font-size: 0.93rem;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--primary);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: 0 2px 8px rgba(17, 36, 58, 0.04);
+    }
+
+    .kpi-card.accent {
+      border-top-color: var(--accent);
+    }
+
+    .kpi-card.green {
+      border-top-color: var(--green);
+    }
+
+    .kpi-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .kpi-value {
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.2;
+    }
+
+    .kpi-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .grid-2-equal {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: flex-end;
+      margin-bottom: 14px;
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 210px;
+      flex: 1;
+    }
+
+    .control-group label {
+      font-size: 0.83rem;
+      font-weight: 600;
+      color: var(--primary-dark);
+    }
+
+    select, input[type="range"] {
+      font-family: inherit;
+    }
+
+    select {
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid #c6d2e0;
+      background: #ffffff;
+      color: var(--text);
+      font-size: 0.92rem;
+    }
+
+    .radio-pills {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: #f0f4f9;
+      padding: 5px;
+      border-radius: 10px;
+    }
+
+    .radio-pills label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 7px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--muted);
+    }
+
+    .radio-pills input:checked + span {
+      color: var(--primary-dark);
+    }
+
+    .checkbox-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--soft-orange);
+      border: 1px solid #f4c8a6;
+      color: #6b2f00;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+      margin-bottom: 14px;
+    }
+
+    .checkbox-box input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    /* Tablas */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #ffffff;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+
+    th, td {
+      padding: 8px 10px;
+      border-bottom: 1px solid #e8eef5;
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    th {
+      background: #f2f6fb;
+      color: var(--primary-dark);
+      font-weight: 700;
+      position: sticky;
+      top: 0;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr.total-row td {
+      background: #eef5fc;
+      font-weight: 700;
+      border-top: 2px solid #bfd1e5;
+    }
+
+    .num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Callouts y detalles */
+    .callout {
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 0.9rem;
+      margin-top: 10px;
+    }
+
+    .callout-blue {
+      background: var(--soft-blue);
+      border-left: 4px solid var(--primary);
+    }
+
+    .callout-green {
+      background: var(--soft-green);
+      border-left: 4px solid var(--green);
+    }
+
+    .callout-orange {
+      background: var(--soft-orange);
+      border-left: 4px solid var(--accent);
+    }
+
+    details {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #ffffff;
+      padding: 10px 14px;
+      margin-top: 12px;
+    }
+
+    details summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--primary-dark);
+      font-size: 0.93rem;
+    }
+
+    .details-body {
+      margin-top: 12px;
+      max-height: 390px;
+      overflow: auto;
+    }
+
+    .plot-box {
+      width: 100%;
+      min-height: 360px;
+    }
+
+    .q-card {
+      background: #f8fafd;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .q-card h4 {
+      margin: 0 0 6px 0;
+      font-size: 0.96rem;
+      color: var(--primary-dark);
+    }
+
+    .q-card p {
+      margin: 3px 0;
+      font-size: 0.83rem;
+      color: var(--muted);
+    }
+
+    .slider-panel {
+      background: #f8fafd;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .slider-panel input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      margin: 10px 0;
+    }
+
+    .footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.82rem;
+      padding: 16px 8px 26px;
+    }
+
+    @media (max-width: 900px) {
+      .tabs-bar {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .grid-2, .grid-2-equal, .grid-4 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .container {
+        padding: 10px;
+      }
+      .hero {
+        padding: 16px;
+      }
+      .tabs-bar {
+        grid-template-columns: 1fr;
+      }
+      .kpi-value {
+        font-size: 1.25rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="hero">
+      <div class="hero-top">
+        <div>
+          <div class="hero-badge">MAT 202 · Probabilidad y Estadística I · FICCT — UAGRM</div>
+          <h1>Análisis Estadístico del Transporte Estudiantil — FICCT (UAGRM)</h1>
+          <p class="hero-sub">
+            <strong>Docente:</strong> Ing. Diego Antequera Virhuez &nbsp;|&nbsp;
+            En este tablero interactivo presentamos los resultados de nuestra encuesta a <strong>n = 54</strong> estudiantes sobre tiempo de traslado, gasto semanal y puntualidad.
+          </p>
+        </div>
+      </div>
+      <div class="team-grid">
+        <div class="member-pill">
+          <strong>1. Saul Pedrazas Yepez</strong>
+          <span>Reg. 226017885 · Pestaña 1</span>
+        </div>
+        <div class="member-pill">
+          <strong>2. Oscar Alejandro Nava Orihuela</strong>
+          <span>Reg. 226037215 · Pestaña 2</span>
+        </div>
+        <div class="member-pill">
+          <strong>3. Matías Cesar Montaño Salamanca</strong>
+          <span>Reg. 226037150 · Pestaña 3</span>
+        </div>
+        <div class="member-pill">
+          <strong>4. Fabricio Lupati Azurduy</strong>
+          <span>Reg. 226111652 · Pestaña 4</span>
+        </div>
+      </div>
+    </header>
+
+    <nav class="tabs-bar" aria-label="Pestañas del análisis estadístico">
+      <button class="tab-btn active" data-tab="tab1">1. Datos y Frecuencias</button>
+      <button class="tab-btn" data-tab="tab2">2. Descriptiva y Forma</button>
+      <button class="tab-btn" data-tab="tab3">3. Bidimensional y Bayes</button>
+      <button class="tab-btn" data-tab="tab4">4. Regresión y Pronóstico</button>
+    </nav>
+
+    <!-- PESTAÑA 1 -->
+    <section id="tab1" class="tab-panel active">
+      <div class="card">
+        <h2 class="section-title">1. Datos de la encuesta y Tablas de Frecuencia</h2>
+        <p class="section-desc">
+          Presentamos la muestra recolectada entre estudiantes de la FICCT - UAGRM y construimos las tablas de frecuencia para variables cualitativas, discretas y cuantitativas agrupadas mediante la Regla de Sturges.
+        </p>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Tamaño de muestra (n)</div>
+            <div class="kpi-value" id="kpi-n">54</div>
+            <div class="kpi-sub">Encuestas validadas</div>
+          </div>
+          <div class="kpi-card accent">
+            <div class="kpi-label">Tiempo medio de ida</div>
+            <div class="kpi-value" id="kpi-tiempo">50.70 min</div>
+            <div class="kpi-sub">Mediana: 50.0 min</div>
+          </div>
+          <div class="kpi-card green">
+            <div class="kpi-label">Gasto semanal mediano</div>
+            <div class="kpi-value" id="kpi-gasto">18.0 Bs</div>
+            <div class="kpi-sub">Medida robusta ante atípicos</div>
+          </div>
+          <div class="kpi-card accent">
+            <div class="kpi-label">% que llegó tarde</div>
+            <div class="kpi-value" id="kpi-tarde">77.8%</div>
+            <div class="kpi-sub">42 de 54 estudiantes</div>
+          </div>
+        </div>
+
+        <details>
+          <summary>Ver base de datos completa (n = 54 registros)</summary>
+          <div class="details-body table-wrap" id="tabla-datos-wrap"></div>
+        </details>
+      </div>
+
+      <div class="card">
+        <div class="controls-row">
+          <div class="control-group">
+            <label for="tab1-var">Seleccionamos una variable para analizar:</label>
+            <select id="tab1-var"></select>
+          </div>
+          <div class="control-group" style="flex: 0 1 auto;">
+            <label>Tipo de tabla:</label>
+            <div class="radio-pills">
+              <label><input type="radio" name="tab1-modo" value="discreta" /> <span>Categorías / Discreta</span></label>
+              <label><input type="radio" name="tab1-modo" value="sturges" /> <span>Agrupada (Regla de Sturges)</span></label>
+            </div>
+          </div>
+        </div>
+
+        <div id="tab1-sturges-info" class="callout callout-blue" style="display:none; margin-bottom:14px;"></div>
+
+        <div class="grid-2">
+          <div class="table-wrap" id="tab1-tabla-wrap"></div>
+          <div id="tab1-plot" class="plot-box"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PESTAÑA 2 -->
+    <section id="tab2" class="tab-panel">
+      <div class="card">
+        <h2 class="section-title">2. Estadística Descriptiva, Medidas de Posición y Forma</h2>
+        <p class="section-desc">
+          Comparamos las medidas calculadas con datos sin agrupar y agrupados (Sturges), verificamos en vivo el efecto de los valores atípicos sobre la media y detallamos los cuartiles y el segundo coeficiente de asimetría de Pearson (As₂).
+        </p>
+
+        <label class="checkbox-box">
+          <input type="checkbox" id="tab2-excluir-atipicos" />
+          <span>Excluir valores atípicos de gasto (120 y 200 Bs)</span>
+        </label>
+
+        <h3 style="margin:6px 0 10px 0; font-size:1rem; color:var(--primary-dark);">Resumen general (datos sin agrupar)</h3>
+        <div class="table-wrap" id="tab2-resumen-wrap"></div>
+      </div>
+
+      <div class="card">
+        <div class="grid-2">
+          <div>
+            <h3 style="margin:0 0 8px 0; font-size:1rem; color:var(--primary-dark);">Efecto de los atípicos en el gasto semanal</h3>
+            <div id="tab2-boxplot" class="plot-box"></div>
+          </div>
+          <div>
+            <h3 style="margin:0 0 10px 0; font-size:1rem; color:var(--primary-dark);">Lectura en vivo de Media, Mediana, S y CV</h3>
+            <div class="kpi-grid" style="grid-template-columns: repeat(2, 1fr);">
+              <div class="kpi-card accent">
+                <div class="kpi-label">Media del gasto (x̄)</div>
+                <div class="kpi-value" id="gasto-media">-</div>
+              </div>
+              <div class="kpi-card green">
+                <div class="kpi-label">Mediana del gasto (Md)</div>
+                <div class="kpi-value" id="gasto-mediana">-</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">Desviación estándar (S)</div>
+                <div class="kpi-value" id="gasto-s">-</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">Coeficiente de Variación (CV)</div>
+                <div class="kpi-value" id="gasto-cv">-</div>
+                <div class="kpi-sub" id="gasto-cv-interp">-</div>
+              </div>
+            </div>
+            <div class="callout callout-blue" id="gasto-nota">
+              Con los 2 valores extremos (120 y 200 Bs), la media sube a <strong>25.78 Bs</strong> y el CV alcanza <strong>115.38%</strong>, mientras que la mediana permanece estable en <strong>18.0 Bs</strong>, reflejando mejor al estudiante típico.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="controls-row">
+          <div class="control-group">
+            <label for="tab2-var-detalle">Elegimos una variable numérica para comparar Sin Agrupar vs. Agrupados y ver su desglose:</label>
+            <select id="tab2-var-detalle"></select>
+          </div>
+        </div>
+
+        <div class="table-wrap" id="tab2-comp-wrap" style="margin-bottom:14px;"></div>
+
+        <p style="font-size:0.88rem; color:var(--muted); margin: 0 0 10px 0;">
+          <strong>Fórmula de cuantiles agrupados:</strong> Qₖ = Lᵢ + [ ( (k·n / 4) − Fᵢ₋₁ ) / fᵢ ] · C
+        </p>
+        <div class="grid-4" id="tab2-desglose-grid"></div>
+      </div>
+    </section>
+
+    <!-- PESTAÑA 3 -->
+    <section id="tab3" class="tab-panel">
+      <div class="card">
+        <h2 class="section-title">3. Estadística Bidimensional, Probabilidades y Teorema de Bayes</h2>
+        <p class="section-desc">
+          Analizamos dos variables cualitativas simultáneamente mediante tablas de contingencia con marginales, mapa de calor, probabilidades conjuntas, unión, condicionales, verificación de Bayes e independencia.
+        </p>
+
+        <div class="controls-row">
+          <div class="control-group">
+            <label for="tab3-cruce">Cruce bidimensional:</label>
+            <select id="tab3-cruce">
+              <option value="medio">Medio de transporte vs. Llegó tarde</option>
+              <option value="trafico">Nivel de tráfico vs. Llegó tarde</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <label for="tab3-evento-a">Evento A (fila):</label>
+            <select id="tab3-evento-a"></select>
+          </div>
+          <div class="control-group">
+            <label for="tab3-evento-b">Evento B (columna):</label>
+            <select id="tab3-evento-b"></select>
+          </div>
+        </div>
+
+        <label class="checkbox-box" id="tab3-trafico-wrap" style="display:none; background:var(--soft-blue); border-color:#bcd5ef; color:var(--primary-dark);">
+          <input type="checkbox" id="tab3-agrupar-trafico" checked />
+          <span>Agrupar tráfico en "Alto / Muy alto (3-4)" vs. "Normal (2)"</span>
+        </label>
+
+        <div class="grid-2">
+          <div>
+            <h3 style="margin:0 0 8px 0; font-size:1rem; color:var(--primary-dark);">Tabla de contingencia con marginales</h3>
+            <div class="table-wrap" id="tab3-tabla-wrap"></div>
+          </div>
+          <div id="tab3-heatmap" class="plot-box"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin:0 0 12px 0; font-size:1rem; color:var(--primary-dark);" id="tab3-prob-titulo">Probabilidades calculadas</h3>
+        <div class="kpi-grid" id="tab3-prob-cards"></div>
+        <div class="grid-2-equal" id="tab3-verificacion"></div>
+      </div>
+    </section>
+
+    <!-- PESTAÑA 4 -->
+    <section id="tab4" class="tab-panel">
+      <div class="card">
+        <h2 class="section-title">4. Correlación, Regresión Lineal Simple y Pronóstico</h2>
+        <p class="section-desc">
+          Modelamos la relación lineal entre dos variables cuantitativas mediante Mínimos Cuadrados Ordinarios (por defecto Anillo de residencia vs. Tiempo de ida) y realizamos pronósticos interactivos en vivo.
+        </p>
+
+        <div class="controls-row">
+          <div class="control-group">
+            <label for="tab4-x">Variable independiente (X):</label>
+            <select id="tab4-x"></select>
+          </div>
+          <div class="control-group">
+            <label for="tab4-y">Variable dependiente (Y):</label>
+            <select id="tab4-y"></select>
+          </div>
+        </div>
+
+        <div class="kpi-grid" id="tab4-kpis"></div>
+        <div id="tab4-ecuacion-box" class="callout callout-green"></div>
+      </div>
+
+      <div class="card">
+        <div class="grid-2">
+          <div id="tab4-scatter" class="plot-box" style="min-height:400px;"></div>
+          <div class="slider-panel">
+            <h3 style="margin:0 0 8px 0; font-size:1.02rem; color:var(--primary-dark);">Calculadora de pronóstico en vivo</h3>
+            <label for="tab4-slider" id="tab4-slider-label" style="font-size:0.9rem; font-weight:600; display:block;"></label>
+            <input type="range" id="tab4-slider" />
+            <div style="display:flex; justify-content:space-between; font-size:0.82rem; color:var(--muted);">
+              <span id="tab4-slider-min"></span>
+              <strong id="tab4-slider-val" style="color:var(--accent); font-size:0.96rem;"></strong>
+              <span id="tab4-slider-max"></span>
+            </div>
+            <div class="kpi-card accent" style="margin-top:14px;">
+              <div class="kpi-label" id="tab4-pred-label">Pronóstico estimado</div>
+              <div class="kpi-value" id="tab4-pred-val">-</div>
+              <div class="kpi-sub" id="tab4-pred-formula">-</div>
+            </div>
+            <p style="font-size:0.84rem; color:var(--muted); margin-top:12px;" id="tab4-pendiente-desc"></p>
+          </div>
+        </div>
+
+        <details>
+          <summary>Ver tabla auxiliar de Mínimos Cuadrados y sumatorias totales (Σ)</summary>
+          <p id="tab4-aux-resumen" style="font-size:0.86rem; color:var(--muted); margin:10px 0 6px 0;"></p>
+          <div class="details-body table-wrap" id="tab4-aux-wrap"></div>
+        </details>
+      </div>
+    </section>
+
+    <footer class="footer">
+      Proyecto Final MAT 202 · FICCT - UAGRM · Saul Pedrazas, Oscar Nava, Matías Montaño y Fabricio Lupati · Docente: Ing. Diego Antequera Virhuez
+    </footer>
+  </div>
+
+  <script>
+    const PALETA_AZUL = "#1f5a8a";
+    const PALETA_ACENTO = "#d95f02";
+    const PALETA_VERDE = "#1b9e77";
+
+    const NOMBRES_AMIGABLES = {
+      id: "ID de encuesta",
+      genero: "Género",
+      edad: "Edad (años)",
+      anillo: "Anillo de residencia",
+      ocupacion: "Ocupación",
+      medio_transporte: "Medio de transporte",
+      dias_semana: "Días de asistencia por semana",
+      tiempo_ida_min: "Tiempo de traslado de ida (min)",
+      gasto_semanal_bs: "Gasto semanal en transporte (Bs)",
+      satisfaccion: "Nivel de satisfacción (1 a 5)",
+      trafico: "Percepción del tráfico (1 a 4)",
+      llego_tarde: "¿Llegó tarde?",
+    };
+
+    const UNIDADES = {
+      tiempo_ida_min: "min",
+      gasto_semanal_bs: "Bs",
+      edad: "años",
+      dias_semana: "días",
+    };
+
+    const ETIQUETAS_ANILLO = {
+      1: "1.º anillo", 2: "2.º anillo", 3: "3.º anillo", 4: "4.º anillo", 5: "5.º anillo",
+      6: "6.º anillo", 7: "7.º anillo", 8: "8.º anillo", 9: "9.º anillo", 10: "10 (Fuera de los anillos)"
+    };
+
+    const ETIQUETAS_SATISFACCION = {
+      1: "1 - Nada satisfecho",
+      2: "2 - Muy poco satisfecho",
+      3: "3 - Poco satisfecho",
+      4: "4 - Satisfecho",
+      5: "5 - Muy satisfecho",
+    };
+
+    const ETIQUETAS_TRAFICO = {
+      1: "1 - Bajo",
+      2: "2 - Normal",
+      3: "3 - Alto",
+      4: "4 - Muy alto",
+    };
+
+    const COLS_NUMERICAS_PREF = ["tiempo_ida_min", "gasto_semanal_bs", "edad", "dias_semana"];
+    const COLS_REGRESION = ["anillo", "tiempo_ida_min", "gasto_semanal_bs", "edad", "dias_semana", "satisfaccion", "trafico"];
+
+    let DATA = null;
+    let REGISTROS = [];
+
+    function nombreCol(col) {
+      return NOMBRES_AMIGABLES[col] || col;
+    }
+
+    function fmtNum(val) {
+      if (Math.abs(val - Math.round(val)) < 1e-6) return String(Math.round(val));
+      return val.toFixed(2);
+    }
+
+    function esNumerica(col) {
+      return ["edad", "anillo", "dias_semana", "tiempo_ida_min", "gasto_semanal_bs", "satisfaccion", "trafico"].includes(col);
+    }
+
+    function percentileLinear(sortedArr, p) {
+      const n = sortedArr.length;
+      if (n === 0) return NaN;
+      if (n === 1) return sortedArr[0];
+      const idx = (p / 100) * (n - 1);
+      const lo = Math.floor(idx);
+      const hi = Math.ceil(idx);
+      const frac = idx - lo;
+      return sortedArr[lo] + frac * (sortedArr[hi] - sortedArr[lo]);
+    }
+
+    function interpretarCV(cv) {
+      if (Number.isNaN(cv)) return "No aplica (media igual a cero)";
+      if (cv < 20) return "Baja dispersión (datos homogéneos)";
+      if (cv <= 40) return "Dispersión moderada";
+      return "Alta dispersión (datos heterogéneos)";
+    }
+
+    function interpretarAs2(as2) {
+      if (Number.isNaN(as2)) return "No aplica (desviación estándar cero)";
+      if (as2 > 0.05) return "Asimétrica positiva (sesgo hacia la derecha)";
+      if (as2 < -0.05) return "Asimétrica negativa (sesgo hacia la izquierda)";
+      return "Aproximadamente simétrica";
+    }
+
+    function interpretarPearson(r) {
+      if (Number.isNaN(r)) return "No se pudo calcular la correlación";
+      const absR = Math.abs(r);
+      if (absR < 0.05) return "Correlación prácticamente nula";
+      const dir = r > 0 ? "positiva (directa)" : "negativa (inversa)";
+      let inten = "muy débil";
+      if (absR >= 0.80) inten = "muy fuerte";
+      else if (absR >= 0.60) inten = "fuerte";
+      else if (absR >= 0.40) inten = "moderada";
+      else if (absR >= 0.20) inten = "débil";
+      return `Correlación ${dir} ${inten}`;
+    }
+
+    function tablaFrecuenciasCualitativa(valores, etiquetas = null, ordenCategorias = null) {
+      const limpios = valores.filter((v) => v !== null && v !== undefined && v !== "");
+      const n = limpios.length;
+      const conteoMap = new Map();
+      for (const v of limpios) {
+        conteoMap.set(v, (conteoMap.get(v) || 0) + 1);
+      }
+
+      let keys;
+      if (ordenCategorias) {
+        keys = [...ordenCategorias];
+        for (const k of conteoMap.keys()) {
+          if (!keys.includes(k)) keys.push(k);
+        }
+      } else if (typeof limpios[0] === "number") {
+        keys = [...conteoMap.keys()].sort((a, b) => a - b);
+      } else {
+        keys = [...conteoMap.keys()].sort((a, b) => conteoMap.get(b) - conteoMap.get(a));
+      }
+
+      let acum = 0;
+      return keys.map((k) => {
+        const f = conteoMap.get(k) || 0;
+        acum += f;
+        const fr = f / n;
+        const cat = etiquetas ? (etiquetas[k] ?? String(k)) : String(k);
+        return {
+          categoria: cat,
+          f,
+          fr,
+          pct: fr * 100,
+          F: acum,
+          F_pct: (acum / n) * 100,
+        };
+      });
+    }
+
+    function tablaFrecuenciasAgrupada(valores) {
+      const datos = valores.map(Number).filter((v) => !Number.isNaN(v));
+      const n = datos.length;
+      const xMin = Math.min(...datos);
+      const xMax = Math.max(...datos);
+      const rango = xMax - xMin;
+      const kExacto = 1 + 3.322 * Math.log10(n);
+      let k = Math.max(1, Math.round(kExacto));
+
+      let amplitud;
+      if (rango === 0) {
+        amplitud = 1;
+        k = 1;
+      } else {
+        const esEntero = datos.every((v) => Math.abs(v - Math.round(v)) < 1e-6);
+        amplitud = esEntero && rango >= k ? Math.ceil(rango / k) : rango / k;
+      }
+
+      const tabla = [];
+      let li = xMin;
+      let fAcum = 0;
+      for (let i = 0; i < k; i++) {
+        const ls = li + amplitud;
+        let fi = 0;
+        let lsMostrar = ls;
+        let intervalo;
+        if (i === k - 1) {
+          const lsEfectivo = Math.max(ls, xMax);
+          lsMostrar = lsEfectivo;
+          fi = datos.filter((v) => v >= li && v <= lsEfectivo + 1e-9).length;
+          intervalo = `[${fmtNum(li)} - ${fmtNum(lsEfectivo)}]`;
+        } else {
+          fi = datos.filter((v) => v >= li && v < ls).length;
+          intervalo = `[${fmtNum(li)} - ${fmtNum(ls)})`;
+        }
+        fAcum += fi;
+        const hi = fi / n;
+        const hiAcum = fAcum / n;
+        const pm = (li + lsMostrar) / 2;
+        tabla.push({
+          Intervalo: intervalo,
+          Li: li,
+          Ls: lsMostrar,
+          PM: pm,
+          fi,
+          Fi: fAcum,
+          hi,
+          Hi: hiAcum,
+          pct: hi * 100,
+          F_pct: hiAcum * 100,
+        });
+        li = ls;
+      }
+
+      return { tabla, n, kExacto, k, minimo: xMin, maximo: xMax, rango, amplitud };
+    }
+
+    function calcularMedidasSinAgrupar(valores) {
+      const datos = valores.map(Number).filter((v) => !Number.isNaN(v)).sort((a, b) => a - b);
+      const n = datos.length;
+      const suma = datos.reduce((acc, v) => acc + v, 0);
+      const media = suma / n;
+      const mediana = percentileLinear(datos, 50);
+
+      const conteos = new Map();
+      for (const v of datos) conteos.set(v, (conteos.get(v) || 0) + 1);
+      const maxFreq = Math.max(...conteos.values());
+      let modaTexto;
+      if (maxFreq === 1 && conteos.size > 1) {
+        modaTexto = "Sin moda (todos únicos)";
+      } else {
+        const modas = [...conteos.entries()].filter(([, c]) => c === maxFreq).map(([v]) => fmtNum(v));
+        modaTexto = modas.join(", ");
+      }
+
+      const q1 = percentileLinear(datos, 25);
+      const q2 = mediana;
+      const q3 = percentileLinear(datos, 75);
+      const d9 = percentileLinear(datos, 90);
+      const rango = datos[n - 1] - datos[0];
+      const varianza = n > 1 ? datos.reduce((acc, v) => acc + (v - media) ** 2, 0) / (n - 1) : 0;
+      const desvEst = Math.sqrt(varianza);
+      const cv = media !== 0 ? (desvEst / media) * 100 : NaN;
+      const as2 = desvEst > 0 ? (3 * (media - mediana)) / desvEst : NaN;
+
+      return {
+        n, minimo: datos[0], maximo: datos[n - 1], media, mediana, modaTexto,
+        q1, q2, q3, d9, rango, varianza, desvEst, cv,
+        interpCV: interpretarCV(cv),
+        as2,
+        interpAs2: interpretarAs2(as2),
+      };
+    }
+
+    function cuantilAgrupado(tabla, posicion) {
+      for (let idx = 0; idx < tabla.length; idx++) {
+        const fila = tabla[idx];
+        if (fila.Fi >= posicion) {
+          const li = fila.Li;
+          const ls = fila.Ls;
+          const c = ls - li;
+          const fi = fila.fi;
+          const fiAnt = idx > 0 ? tabla[idx - 1].Fi : 0;
+          const valor = fi > 0 ? li + ((posicion - fiAnt) / fi) * c : li;
+          return { valor, intervalo: fila.Intervalo, posicion, Li: li, Fi_anterior: fiAnt, fi, C: c };
+        }
+      }
+      const ultima = tabla[tabla.length - 1];
+      return {
+        valor: ultima.Ls,
+        intervalo: ultima.Intervalo,
+        posicion,
+        Li: ultima.Li,
+        Fi_anterior: 0,
+        fi: ultima.fi,
+        C: ultima.Ls - ultima.Li,
+      };
+    }
+
+    function calcularMedidasAgrupadas(valores) {
+      const info = tablaFrecuenciasAgrupada(valores);
+      const tabla = info.tabla;
+      const n = info.n;
+
+      const media = tabla.reduce((acc, f) => acc + f.fi * f.PM, 0) / n;
+      const detQ1 = cuantilAgrupado(tabla, (1 * n) / 4);
+      const detQ2 = cuantilAgrupado(tabla, (2 * n) / 4);
+      const detQ3 = cuantilAgrupado(tabla, (3 * n) / 4);
+      const detD9 = cuantilAgrupado(tabla, (9 * n) / 10);
+      const mediana = detQ2.valor;
+
+      let idxModal = 0;
+      for (let i = 1; i < tabla.length; i++) {
+        if (tabla[i].fi > tabla[idxModal].fi) idxModal = i;
+      }
+      const filaModal = tabla[idxModal];
+      const fModal = filaModal.fi;
+      const fAnt = idxModal > 0 ? tabla[idxModal - 1].fi : 0;
+      const fSig = idxModal < tabla.length - 1 ? tabla[idxModal + 1].fi : 0;
+      const d1 = fModal - fAnt;
+      const d2 = fModal - fSig;
+      const cModal = filaModal.Ls - filaModal.Li;
+      const moda = (d1 + d2) > 0 ? filaModal.Li + (d1 / (d1 + d2)) * cModal : filaModal.PM;
+
+      const varianza = n > 1 ? tabla.reduce((acc, f) => acc + f.fi * ((f.PM - media) ** 2), 0) / (n - 1) : 0;
+      const desvEst = Math.sqrt(varianza);
+      const cv = media !== 0 ? (desvEst / media) * 100 : NaN;
+      const as2 = desvEst > 0 ? (3 * (media - mediana)) / desvEst : NaN;
+
+      return {
+        n, info, media, mediana, moda,
+        q1: detQ1.valor, q2: detQ2.valor, q3: detQ3.valor, d9: detD9.valor,
+        detQ1, detQ2, detQ3, detD9,
+        varianza, desvEst, cv,
+        interpCV: interpretarCV(cv),
+        as2,
+        interpAs2: interpretarAs2(as2),
+      };
+    }
+
+    function calcularRegresion(vx, vy) {
+      const n = vx.length;
+      const xMedia = vx.reduce((a, b) => a + b, 0) / n;
+      const yMedia = vy.reduce((a, b) => a + b, 0) / n;
+      let sxx = 0, syy = 0, sxySuma = 0;
+      const filasAux = [];
+
+      for (let i = 0; i < n; i++) {
+        const dx = vx[i] - xMedia;
+        const dy = vy[i] - yMedia;
+        const prod = dx * dy;
+        const dx2 = dx * dx;
+        const dy2 = dy * dy;
+        sxySuma += prod;
+        sxx += dx2;
+        syy += dy2;
+        filasAux.push({ id: REGISTROS[i].id, x: vx[i], y: vy[i], dx, dy, prod, dx2, dy2 });
+      }
+
+      const covarianza = sxySuma / (n - 1);
+      const sx = Math.sqrt(sxx / (n - 1));
+      const sy = Math.sqrt(syy / (n - 1));
+      const r = sx > 0 && sy > 0 ? covarianza / (sx * sy) : NaN;
+      const r2 = !Number.isNaN(r) ? r * r : NaN;
+      const b = sxySuma / sxx;
+      const a = yMedia - b * xMedia;
+      const signo = b >= 0 ? "+" : "-";
+      const ecuacion = `Ŷ = ${a.toFixed(4)} ${signo} ${Math.abs(b).toFixed(4)}·X`;
+
+      return {
+        n, xMedia, yMedia, sx, sy, covarianza, r, r2,
+        interpR: interpretarPearson(r),
+        b, a, ecuacion, sxx, syy, sxySuma, filasAux,
+      };
+    }
+
+    /* ---------------- PESTAÑA 1 ---------------- */
+    function initTab1() {
+      // KPIs reales
+      const n = REGISTROS.length;
+      const tiempos = REGISTROS.map((r) => r.tiempo_ida_min);
+      const gastos = REGISTROS.map((r) => r.gasto_semanal_bs);
+      const tardanzas = REGISTROS.filter((r) => r.llego_tarde === "Sí").length;
+      const mediaT = tiempos.reduce((a, b) => a + b, 0) / n;
+      const medGasto = percentileLinear([...gastos].sort((a, b) => a - b), 50);
+
+      document.getElementById("kpi-n").textContent = String(n);
+      document.getElementById("kpi-tiempo").textContent = `${mediaT.toFixed(2)} min`;
+      document.getElementById("kpi-gasto").textContent = `${medGasto.toFixed(1)} Bs`;
+      document.getElementById("kpi-tarde").textContent = `${((tardanzas / n) * 100).toFixed(1)}%`;
+
+      // Tabla completa de datos
+      const cols = Object.keys(REGISTROS[0]);
+      let htmlDatos = "<table><thead><tr>" + cols.map((c) => `<th>${nombreCol(c)}</th>`).join("") + "</tr></thead><tbody>";
+      for (const row of REGISTROS) {
+        htmlDatos += "<tr>" + cols.map((c) => `<td class="${typeof row[c] === 'number' ? 'num' : ''}">${row[c]}</td>`).join("") + "</tr>";
+      }
+      htmlDatos += "</tbody></table>";
+      document.getElementById("tabla-datos-wrap").innerHTML = htmlDatos;
+
+      // Selector de variables
+      const sel = document.getElementById("tab1-var");
+      const analizables = cols.filter((c) => c !== "id");
+      analizables.forEach((c) => {
+        const opt = document.createElement("option");
+        opt.value = c;
+        opt.textContent = nombreCol(c);
+        sel.appendChild(opt);
+      });
+      sel.value = "tiempo_ida_min";
+
+      function actualizarModoPorDefecto() {
+        const col = sel.value;
+        const num = esNumerica(col);
+        const sugerirSturges = ["tiempo_ida_min", "gasto_semanal_bs", "edad"].includes(col);
+        const radios = document.querySelectorAll('input[name="tab1-modo"]');
+        radios.forEach((r) => {
+          r.disabled = !num;
+          r.checked = r.value === (num && sugerirSturges ? "sturges" : "discreta");
+        });
+      }
+
+      sel.addEventListener("change", () => {
+        actualizarModoPorDefecto();
+        renderTab1Var();
+      });
+
+      document.querySelectorAll('input[name="tab1-modo"]').forEach((r) => {
+        r.addEventListener("change", renderTab1Var);
+      });
+
+      actualizarModoPorDefecto();
+      renderTab1Var();
+    }
+
+    function renderTab1Var() {
+      const col = document.getElementById("tab1-var").value;
+      const modo = document.querySelector('input[name="tab1-modo"]:checked').value;
+      const valores = REGISTROS.map((r) => r[col]);
+      const sturgesBox = document.getElementById("tab1-sturges-info");
+
+      if (esNumerica(col) && modo === "sturges") {
+        const info = tablaFrecuenciasAgrupada(valores);
+        sturgesBox.style.display = "block";
+        sturgesBox.innerHTML =
+          `<strong>Parámetros de Sturges:</strong> n = ${info.n} &nbsp;|&nbsp; ` +
+          `k = 1 + 3.322 · log₁₀(${info.n}) = ${info.kExacto.toFixed(2)} ≈ <strong>${info.k} clases</strong> &nbsp;|&nbsp; ` +
+          `Rango R = ${info.rango.toFixed(2)} &nbsp;|&nbsp; Amplitud C = ${info.amplitud.toFixed(2)}`;
+
+        let html = `<table><thead><tr>
+          <th>Intervalo</th><th class="num">PM</th><th class="num">fᵢ</th>
+          <th class="num">Fᵢ</th><th class="num">hᵢ</th><th class="num">%</th><th class="num">F%</th>
+        </tr></thead><tbody>`;
+        for (const f of info.tabla) {
+          html += `<tr>
+            <td>${f.Intervalo}</td>
+            <td class="num">${f.PM.toFixed(1)}</td>
+            <td class="num">${f.fi}</td>
+            <td class="num">${f.Fi}</td>
+            <td class="num">${f.hi.toFixed(4)}</td>
+            <td class="num">${f.pct.toFixed(2)}%</td>
+            <td class="num">${f.F_pct.toFixed(2)}%</td>
+          </tr>`;
+        }
+        html += "</tbody></table>";
+        document.getElementById("tab1-tabla-wrap").innerHTML = html;
+
+        Plotly.newPlot("tab1-plot", [{
+          type: "bar",
+          x: info.tabla.map((r) => r.Intervalo),
+          y: info.tabla.map((r) => r.fi),
+          text: info.tabla.map((r) => `${r.fi} (${r.pct.toFixed(1)}%)`),
+          textposition: "outside",
+          marker: { color: PALETA_AZUL },
+        }], {
+          title: `Histograma de ${nombreCol(col)}`,
+          template: "plotly_white",
+          xaxis: { title: `${nombreCol(col)} (Sturges, k=${info.k})` },
+          yaxis: { title: "Frecuencia absoluta (fᵢ)" },
+          bargap: 0.06,
+          margin: { t: 55, b: 60, l: 48, r: 20 },
+        }, { responsive: true });
+      } else {
+        sturgesBox.style.display = "none";
+        let etiq = null, orden = null;
+        if (col === "anillo") { etiq = ETIQUETAS_ANILLO; orden = [1,2,3,4,5,6,7,8,9,10]; }
+        else if (col === "satisfaccion") { etiq = ETIQUETAS_SATISFACCION; orden = [1,2,3,4,5]; }
+        else if (col === "trafico") { etiq = ETIQUETAS_TRAFICO; orden = [1,2,3,4]; }
+
+        const tabla = tablaFrecuenciasCualitativa(valores, etiq, orden);
+        let html = `<table><thead><tr>
+          <th>Categoría</th><th class="num">f</th><th class="num">fr</th>
+          <th class="num">%</th><th class="num">F</th><th class="num">F%</th>
+        </tr></thead><tbody>`;
+        for (const r of tabla) {
+          html += `<tr>
+            <td>${r.categoria}</td>
+            <td class="num">${r.f}</td>
+            <td class="num">${r.fr.toFixed(4)}</td>
+            <td class="num">${r.pct.toFixed(2)}%</td>
+            <td class="num">${r.F}</td>
+            <td class="num">${r.F_pct.toFixed(2)}%</td>
+          </tr>`;
+        }
+        html += "</tbody></table>";
+        document.getElementById("tab1-tabla-wrap").innerHTML = html;
+
+        Plotly.newPlot("tab1-plot", [{
+          type: "bar",
+          x: tabla.map((r) => r.categoria),
+          y: tabla.map((r) => r.f),
+          text: tabla.map((r) => `${r.f} (${r.pct.toFixed(1)}%)`),
+          textposition: "outside",
+          marker: { color: PALETA_AZUL },
+        }], {
+          title: `Distribución de ${nombreCol(col)}`,
+          template: "plotly_white",
+          xaxis: { title: nombreCol(col), automargin: true },
+          yaxis: { title: "Frecuencia absoluta (f)" },
+          margin: { t: 55, b: 75, l: 48, r: 20 },
+        }, { responsive: true });
+      }
+    }
+
+    /* ---------------- PESTAÑA 2 ---------------- */
+    function initTab2() {
+      const sel = document.getElementById("tab2-var-detalle");
+      COLS_NUMERICAS_PREF.forEach((c) => {
+        const opt = document.createElement("option");
+        opt.value = c;
+        opt.textContent = nombreCol(c);
+        sel.appendChild(opt);
+      });
+      sel.value = "tiempo_ida_min";
+
+      document.getElementById("tab2-excluir-atipicos").addEventListener("change", renderTab2);
+      sel.addEventListener("change", renderTab2);
+      renderTab2();
+    }
+
+    function obtenerSerie(col, excluirAtipicos) {
+      let arr = REGISTROS.map((r) => r[col]);
+      if (col === "gasto_semanal_bs" && excluirAtipicos) {
+        arr = arr.filter((v) => v !== 120 && v !== 200);
+      }
+      return arr;
+    }
+
+    function renderTab2() {
+      const excluir = document.getElementById("tab2-excluir-atipicos").checked;
+
+      // Tabla resumen general (sin agrupar)
+      let htmlRes = `<table><thead><tr>
+        <th>Variable</th><th class="num">n</th><th class="num">Media (x̄)</th>
+        <th class="num">Mediana (Md)</th><th>Moda (Mo)</th><th class="num">S</th>
+        <th class="num">CV (%)</th><th>Dispersión</th><th class="num">As₂</th><th>Forma</th>
+      </tr></thead><tbody>`;
+
+      for (const col of COLS_NUMERICAS_PREF) {
+        const serie = obtenerSerie(col, excluir);
+        const m = calcularMedidasSinAgrupar(serie);
+        const nombre = col === "gasto_semanal_bs" && excluir ? `${nombreCol(col)} (sin atípicos)` : nombreCol(col);
+        htmlRes += `<tr>
+          <td>${nombre}</td>
+          <td class="num">${m.n}</td>
+          <td class="num">${m.media.toFixed(2)}</td>
+          <td class="num">${m.mediana.toFixed(2)}</td>
+          <td>${m.modaTexto}</td>
+          <td class="num">${m.desvEst.toFixed(2)}</td>
+          <td class="num">${m.cv.toFixed(2)}%</td>
+          <td>${m.interpCV}</td>
+          <td class="num">${m.as2.toFixed(3)}</td>
+          <td>${m.interpAs2}</td>
+        </tr>`;
+      }
+      htmlRes += "</tbody></table>";
+      document.getElementById("tab2-resumen-wrap").innerHTML = htmlRes;
+
+      // Boxplot y KPIs de gasto
+      const gastos = obtenerSerie("gasto_semanal_bs", excluir);
+      const mGasto = calcularMedidasSinAgrupar(gastos);
+      document.getElementById("gasto-media").textContent = `${mGasto.media.toFixed(2)} Bs`;
+      document.getElementById("gasto-mediana").textContent = `${mGasto.mediana.toFixed(1)} Bs`;
+      document.getElementById("gasto-s").textContent = `${mGasto.desvEst.toFixed(2)} Bs`;
+      document.getElementById("gasto-cv").textContent = `${mGasto.cv.toFixed(2)}%`;
+      document.getElementById("gasto-cv-interp").textContent = mGasto.interpCV;
+
+      document.getElementById("gasto-nota").innerHTML = excluir
+        ? `Al excluir 120 y 200 Bs (<strong>n = 52</strong>), la media cae de <strong>25.78 Bs</strong> a <strong>${mGasto.media.toFixed(2)} Bs</strong> y el CV baja de <strong>115.38%</strong> a <strong>${mGasto.cv.toFixed(2)}%</strong>, mientras la mediana sigue intacta en <strong>18.0 Bs</strong>.`
+        : `Con los 2 valores extremos (120 y 200 Bs, <strong>n = 54</strong>), la media sube a <strong>25.78 Bs</strong> y el CV alcanza <strong>115.38%</strong>, mientras que la mediana permanece estable en <strong>18.0 Bs</strong>.`;
+
+      Plotly.newPlot("tab2-boxplot", [{
+        type: "box",
+        y: gastos,
+        name: excluir ? "Gasto sin atípicos (n=52)" : "Gasto completo (n=54)",
+        boxpoints: "all",
+        jitter: 0.28,
+        pointpos: -1.5,
+        marker: { color: PALETA_AZUL },
+        line: { color: PALETA_AZUL },
+      }], {
+        title: "Gasto semanal: Media vs. Mediana",
+        template: "plotly_white",
+        yaxis: { title: "Gasto semanal (Bs)" },
+        shapes: [
+          { type: "line", xref: "paper", x0: 0, x1: 1, y0: mGasto.media, y1: mGasto.media, line: { color: PALETA_ACENTO, width: 2, dash: "dash" } },
+          { type: "line", xref: "paper", x0: 0, x1: 1, y0: mGasto.mediana, y1: mGasto.mediana, line: { color: PALETA_VERDE, width: 2, dash: "dot" } },
+        ],
+        annotations: [
+          { xref: "paper", x: 0.98, y: mGasto.media, text: `Media = ${mGasto.media.toFixed(2)} Bs`, showarrow: false, yshift: 11, font: { color: PALETA_ACENTO, size: 11 } },
+          { xref: "paper", x: 0.98, y: mGasto.mediana, text: `Mediana = ${mGasto.mediana.toFixed(1)} Bs`, showarrow: false, yshift: -12, font: { color: PALETA_VERDE, size: 11 } },
+        ],
+        margin: { t: 50, b: 40, l: 55, r: 20 },
+      }, { responsive: true });
+
+      // Comparación Sin Agrupar vs Agrupados
+      const colDet = document.getElementById("tab2-var-detalle").value;
+      const serieDet = obtenerSerie(colDet, excluir);
+      const mSin = calcularMedidasSinAgrupar(serieDet);
+      const mAgr = calcularMedidasAgrupadas(serieDet);
+
+      const filasComp = [
+        ["Media (x̄)", mSin.media.toFixed(3), mAgr.media.toFixed(3)],
+        ["Mediana (Md / Q₂)", mSin.mediana.toFixed(3), mAgr.mediana.toFixed(3)],
+        ["Moda (Mo)", mSin.modaTexto, mAgr.moda.toFixed(2)],
+        ["Cuartil 1 (Q₁)", mSin.q1.toFixed(3), mAgr.q1.toFixed(3)],
+        ["Cuartil 3 (Q₃)", mSin.q3.toFixed(3), mAgr.q3.toFixed(3)],
+        ["Decil 9 (D₉)", mSin.d9.toFixed(3), mAgr.d9.toFixed(3)],
+        ["Varianza (S²)", mSin.varianza.toFixed(3), mAgr.varianza.toFixed(3)],
+        ["Desviación estándar (S)", mSin.desvEst.toFixed(3), mAgr.desvEst.toFixed(3)],
+        ["Coef. de Variación (CV %)", mSin.cv.toFixed(2), mAgr.cv.toFixed(2)],
+        ["Asimetría de Pearson (As₂)", mSin.as2.toFixed(3), mAgr.as2.toFixed(3)],
+      ];
+
+      let htmlComp = `<table><thead><tr><th>Medida</th><th class="num">Sin agrupar</th><th class="num">Agrupados (Sturges)</th></tr></thead><tbody>`;
+      for (const [nom, v1, v2] of filasComp) {
+        htmlComp += `<tr><td><strong>${nom}</strong></td><td class="num">${v1}</td><td class="num">${v2}</td></tr>`;
+      }
+      htmlComp += "</tbody></table>";
+      document.getElementById("tab2-comp-wrap").innerHTML = htmlComp;
+
+      // Desglose Q1, Q2, Q3 y As2
+      const bloques = [
+        { titulo: `Q₁ (25%) = ${mAgr.detQ1.valor.toFixed(2)}`, det: mAgr.detQ1 },
+        { titulo: `Q₂ / Mediana (50%) = ${mAgr.detQ2.valor.toFixed(2)}`, det: mAgr.detQ2 },
+        { titulo: `Q₃ (75%) = ${mAgr.detQ3.valor.toFixed(2)}`, det: mAgr.detQ3 },
+      ];
+      let htmlDes = bloques.map((b) => `
+        <div class="q-card">
+          <h4>${b.titulo}</h4>
+          <p><strong>Clase:</strong> ${b.det.intervalo}</p>
+          <p><strong>Posición:</strong> ${b.det.posicion.toFixed(2)} | <strong>Lᵢ:</strong> ${b.det.Li.toFixed(2)}</p>
+          <p><strong>Fᵢ₋₁:</strong> ${b.det.Fi_anterior} | <strong>fᵢ:</strong> ${b.det.fi} | <strong>C:</strong> ${b.det.C.toFixed(2)}</p>
+        </div>
+      `).join("");
+
+      htmlDes += `
+        <div class="q-card">
+          <h4>As₂ (sin agrupar) = ${mSin.as2.toFixed(3)}</h4>
+          <p><strong>Fórmula:</strong> As₂ = 3(x̄ − Md) / S</p>
+          <p><strong>As₂ (agrupado):</strong> ${mAgr.as2.toFixed(3)}</p>
+          <p><strong>Forma:</strong> ${mSin.interpAs2}</p>
+        </div>
+      `;
+      document.getElementById("tab2-desglose-grid").innerHTML = htmlDes;
+    }
+
+    /* ---------------- PESTAÑA 3 ---------------- */
+    function initTab3() {
+      const selCruce = document.getElementById("tab3-cruce");
+      const chkTraf = document.getElementById("tab3-agrupar-trafico");
+      const selA = document.getElementById("tab3-evento-a");
+      const selB = document.getElementById("tab3-evento-b");
+
+      function poblarOpcionesEventos() {
+        const cruce = selCruce.value;
+        document.getElementById("tab3-trafico-wrap").style.display = cruce === "trafico" ? "inline-flex" : "none";
+
+        const filas = obtenerFilasCruce();
+        const valsA = [...new Set(filas.map((r) => r.a))].sort();
+        const valsB = [...new Set(filas.map((r) => r.b))].sort();
+
+        selA.innerHTML = valsA.map((v) => `<option value="${v}">${v}</option>`).join("");
+        selB.innerHTML = valsB.map((v) => `<option value="${v}">${v}</option>`).join("");
+
+        if (cruce === "medio" && valsA.includes("Micro/bus")) selA.value = "Micro/bus";
+        if (cruce === "trafico" && valsA.includes("Alto / Muy alto (3-4)")) selA.value = "Alto / Muy alto (3-4)";
+        if (valsB.includes("Sí")) selB.value = "Sí";
+      }
+
+      selCruce.addEventListener("change", () => {
+        poblarOpcionesEventos();
+        renderTab3();
+      });
+      chkTraf.addEventListener("change", () => {
+        poblarOpcionesEventos();
+        renderTab3();
+      });
+      selA.addEventListener("change", renderTab3);
+      selB.addEventListener("change", renderTab3);
+
+      poblarOpcionesEventos();
+      renderTab3();
+    }
+
+    function obtenerFilasCruce() {
+      const cruce = document.getElementById("tab3-cruce").value;
+      const agrupar = document.getElementById("tab3-agrupar-trafico").checked;
+      return REGISTROS.map((r) => {
+        if (cruce === "medio") {
+          return { a: r.medio_transporte, b: r.llego_tarde };
+        }
+        const aVal = agrupar
+          ? (r.trafico === 3 || r.trafico === 4 ? "Alto / Muy alto (3-4)" : (r.trafico === 2 ? "Normal (2)" : "Bajo (1)"))
+          : (ETIQUETAS_TRAFICO[r.trafico] || String(r.trafico));
+        return { a: aVal, b: r.llego_tarde };
+      });
+    }
+
+    function renderTab3() {
+      const cruce = document.getElementById("tab3-cruce").value;
+      const etiqA = cruce === "medio" ? "Medio de transporte" : "Percepción del tráfico";
+      const etiqB = "¿Llegó tarde?";
+      const valA = document.getElementById("tab3-evento-a").value;
+      const valB = document.getElementById("tab3-evento-b").value;
+
+      const filas = obtenerFilasCruce();
+      const n = filas.length;
+      const catsA = [...new Set(filas.map((r) => r.a))].sort();
+      const catsB = [...new Set(filas.map((r) => r.b))].sort();
+
+      // Matriz de conteos
+      const conteo = {};
+      const totalFila = {};
+      const totalCol = {};
+      catsA.forEach((a) => { conteo[a] = {}; totalFila[a] = 0; catsB.forEach((b) => { conteo[a][b] = 0; }); });
+      catsB.forEach((b) => { totalCol[b] = 0; });
+
+      for (const r of filas) {
+        conteo[r.a][r.b] += 1;
+        totalFila[r.a] += 1;
+        totalCol[r.b] += 1;
+      }
+
+      let html = `<table><thead><tr><th>${etiqA} \\ ${etiqB}</th>` +
+        catsB.map((b) => `<th class="num">${b}</th>`).join("") +
+        `<th class="num">Total</th></tr></thead><tbody>`;
+      for (const a of catsA) {
+        html += `<tr><td><strong>${a}</strong></td>` +
+          catsB.map((b) => `<td class="num">${conteo[a][b]}</td>`).join("") +
+          `<td class="num"><strong>${totalFila[a]}</strong></td></tr>`;
+      }
+      html += `<tr class="total-row"><td>Total</td>` +
+        catsB.map((b) => `<td class="num">${totalCol[b]}</td>`).join("") +
+        `<td class="num">${n}</td></tr></tbody></table>`;
+      document.getElementById("tab3-tabla-wrap").innerHTML = html;
+
+      // Heatmap Plotly
+      const z = catsA.map((a) => catsB.map((b) => conteo[a][b]));
+      const text = catsA.map((a) => catsB.map((b) => `${conteo[a][b]} (${((conteo[a][b] / n) * 100).toFixed(1)}%)`));
+      Plotly.newPlot("tab3-heatmap", [{
+        type: "heatmap",
+        z,
+        x: catsB,
+        y: catsA,
+        text,
+        texttemplate: "%{text}",
+        colorscale: "Blues",
+        showscale: true,
+      }], {
+        title: `Mapa de calor: ${etiqA} vs. ${etiqB}`,
+        template: "plotly_white",
+        xaxis: { title: etiqB },
+        yaxis: { title: etiqA, automargin: true },
+        margin: { t: 50, b: 55, l: 145, r: 20 },
+      }, { responsive: true });
+
+      // Probabilidades
+      const nA = filas.filter((r) => r.a === valA).length;
+      const nB = filas.filter((r) => r.b === valB).length;
+      const nInter = filas.filter((r) => r.a === valA && r.b === valB).length;
+      const nUnion = filas.filter((r) => r.a === valA || r.b === valB).length;
+
+      const pA = nA / n;
+      const pB = nB / n;
+      const pAc = 1 - pA;
+      const pBc = 1 - pB;
+      const pInter = nInter / n;
+      const pUnion = pA + pB - pInter;
+      const pADadoB = nB > 0 ? pInter / pB : NaN;
+      const pBDadoA = nA > 0 ? pInter / pA : NaN;
+      const pBayes = (nB > 0 && !Number.isNaN(pBDadoA)) ? (pBDadoA * pA) / pB : NaN;
+      const prodMarg = pA * pB;
+      const difIndep = Math.abs(pInter - prodMarg);
+
+      document.getElementById("tab3-prob-titulo").textContent =
+        `Probabilidades calculadas para A: "${etiqA} = ${valA}" y B: "${etiqB} = ${valB}"`;
+
+      const cards = [
+        ["P(A)", pA, `${nA}/${n} (${(pA * 100).toFixed(1)}%)`, ""],
+        ["P(B)", pB, `${nB}/${n} (${(pB * 100).toFixed(1)}%)`, "accent"],
+        ["P(Aᶜ)", pAc, `${n - nA}/${n} (${(pAc * 100).toFixed(1)}%)`, ""],
+        ["P(Bᶜ)", pBc, `${n - nB}/${n} (${(pBc * 100).toFixed(1)}%)`, ""],
+        ["P(A ∩ B)", pInter, `${nInter}/${n} (${(pInter * 100).toFixed(1)}%)`, "green"],
+        ["P(A ∪ B)", pUnion, `${nUnion}/${n} (${(pUnion * 100).toFixed(1)}%)`, "green"],
+        ["P(A | B)", pADadoB, Number.isNaN(pADadoB) ? "0 casos en B" : `${nInter}/${nB} (${(pADadoB * 100).toFixed(1)}%)`, "accent"],
+        ["P(B | A)", pBDadoA, Number.isNaN(pBDadoA) ? "0 casos en A" : `${nInter}/${nA} (${(pBDadoA * 100).toFixed(1)}%)`, "accent"],
+      ];
+
+      document.getElementById("tab3-prob-cards").innerHTML = cards.map(([lbl, val, sub, cls]) => `
+        <div class="kpi-card ${cls}">
+          <div class="kpi-label">${lbl}</div>
+          <div class="kpi-value">${Number.isNaN(val) ? "N/A" : val.toFixed(4)}</div>
+          <div class="kpi-sub">${sub}</div>
+        </div>
+      `).join("");
+
+      let conclusionIndep;
+      if (difIndep < 0.01) {
+        conclusionIndep = "Los eventos son <strong>aproximadamente INDEPENDIENTES</strong>.";
+      } else if (difIndep < 0.02) {
+        conclusionIndep = "Son formalmente <strong>DEPENDIENTES</strong>, aunque la diferencia es mínima (dependencia muy débil en la muestra).";
+      } else {
+        conclusionIndep = "Los eventos son <strong>DEPENDIENTES</strong>.";
+      }
+
+      document.getElementById("tab3-verificacion").innerHTML = `
+        <div class="callout callout-blue" style="margin-top:0;">
+          <strong>Verificación de Bayes:</strong><br/>
+          P(A|B) = [P(B|A) · P(A)] / P(B) = <strong>${Number.isNaN(pBayes) ? "N/A" : pBayes.toFixed(4)}</strong>
+          (coincide exactamente con P(A|B) = ${Number.isNaN(pADadoB) ? "N/A" : pADadoB.toFixed(4)}).
+        </div>
+        <div class="callout callout-orange" style="margin-top:0;">
+          <strong>Prueba de Independencia:</strong><br/>
+          P(A ∩ B) = <strong>${pInter.toFixed(4)}</strong> vs. P(A)·P(B) = <strong>${prodMarg.toFixed(4)}</strong>
+          (diferencia = ${difIndep.toFixed(4)}). ${conclusionIndep}
+        </div>
+      `;
+    }
+
+    /* ---------------- PESTAÑA 4 ---------------- */
+    function initTab4() {
+      const selX = document.getElementById("tab4-x");
+      const selY = document.getElementById("tab4-y");
+      COLS_REGRESION.forEach((c) => {
+        selX.innerHTML += `<option value="${c}">${nombreCol(c)}</option>`;
+        selY.innerHTML += `<option value="${c}">${nombreCol(c)}</option>`;
+      });
+      selX.value = "anillo";
+      selY.value = "tiempo_ida_min";
+
+      selX.addEventListener("change", renderTab4);
+      selY.addEventListener("change", renderTab4);
+      document.getElementById("tab4-slider").addEventListener("input", actualizarPronosticoEnVivo);
+
+      renderTab4();
+    }
+
+    let MODELO_ACTUAL = null;
+    let COL_X_ACTUAL = "anillo";
+    let COL_Y_ACTUAL = "tiempo_ida_min";
+    let VX_ACTUAL = [];
+    let VY_ACTUAL = [];
+
+    function renderTab4() {
+      const colX = document.getElementById("tab4-x").value;
+      const colY = document.getElementById("tab4-y").value;
+      COL_X_ACTUAL = colX;
+      COL_Y_ACTUAL = colY;
+
+      if (colX === colY) {
+        document.getElementById("tab4-ecuacion-box").className = "callout callout-orange";
+        document.getElementById("tab4-ecuacion-box").innerHTML = "Elijamos dos variables distintas para evaluar correlación y regresión lineal.";
+        return;
+      }
+
+      VX_ACTUAL = REGISTROS.map((r) => Number(r[colX]));
+      VY_ACTUAL = REGISTROS.map((r) => Number(r[colY]));
+      MODELO_ACTUAL = calcularRegresion(VX_ACTUAL, VY_ACTUAL);
+      const m = MODELO_ACTUAL;
+
+      document.getElementById("tab4-kpis").innerHTML = `
+        <div class="kpi-card"><div class="kpi-label">Covarianza (Sxy)</div><div class="kpi-value">${m.covarianza.toFixed(4)}</div></div>
+        <div class="kpi-card accent"><div class="kpi-label">Pearson (r)</div><div class="kpi-value">${m.r.toFixed(4)}</div></div>
+        <div class="kpi-card green"><div class="kpi-label">Coef. Determinación (R²)</div><div class="kpi-value">${(m.r2 * 100).toFixed(1)}%</div></div>
+        <div class="kpi-card"><div class="kpi-label">Pendiente (b)</div><div class="kpi-value">${m.b.toFixed(4)}</div></div>
+        <div class="kpi-card"><div class="kpi-label">Intercepto (a)</div><div class="kpi-value">${m.a.toFixed(4)}</div></div>
+      `;
+
+      document.getElementById("tab4-ecuacion-box").className = "callout callout-green";
+      document.getElementById("tab4-ecuacion-box").innerHTML =
+        `<strong>Ecuación estimada:</strong> <code>${m.ecuacion}</code> &nbsp;—&nbsp; <strong>${m.interpR}</strong>`;
+
+      // Configurar slider
+      const slider = document.getElementById("tab4-slider");
+      const xMin = Math.min(...VX_ACTUAL);
+      const xMax = Math.max(...VX_ACTUAL);
+      slider.min = colX === "anillo" ? 1 : xMin;
+      slider.max = colX === "anillo" ? 10 : xMax;
+      slider.step = VX_ACTUAL.every((v) => Number.isInteger(v)) ? 1 : 0.5;
+      slider.value = colX === "anillo" ? 5 : Math.round((xMin + xMax) / 2);
+
+      document.getElementById("tab4-slider-label").textContent =
+        colX === "anillo"
+          ? "Ingresamos el anillo de residencia (10 = Fuera de los anillos):"
+          : `Ingresamos el valor de ${nombreCol(colX)}:`;
+      document.getElementById("tab4-slider-min").textContent = String(slider.min);
+      document.getElementById("tab4-slider-max").textContent = String(slider.max);
+
+      // Tabla auxiliar de mínimos cuadrados
+      let htmlAux = `<table><thead><tr>
+        <th class="num">ID</th><th class="num">X</th><th class="num">Y</th>
+        <th class="num">X − X̄</th><th class="num">Y − Ȳ</th>
+        <th class="num">(X − X̄)(Y − Ȳ)</th><th class="num">(X − X̄)²</th><th class="num">(Y − Ȳ)²</th>
+      </tr></thead><tbody>`;
+
+      const sumDx = m.filasAux.reduce((acc, f) => acc + f.dx, 0);
+      const sumDy = m.filasAux.reduce((acc, f) => acc + f.dy, 0);
+      const sumX = VX_ACTUAL.reduce((a, b) => a + b, 0);
+      const sumY = VY_ACTUAL.reduce((a, b) => a + b, 0);
+
+      for (const f of m.filasAux) {
+        htmlAux += `<tr>
+          <td class="num">${f.id}</td>
+          <td class="num">${f.x}</td>
+          <td class="num">${f.y}</td>
+          <td class="num">${f.dx.toFixed(4)}</td>
+          <td class="num">${f.dy.toFixed(4)}</td>
+          <td class="num">${f.prod.toFixed(4)}</td>
+          <td class="num">${f.dx2.toFixed(4)}</td>
+          <td class="num">${f.dy2.toFixed(4)}</td>
+        </tr>`;
+      }
+      htmlAux += `<tr class="total-row">
+        <td class="num">Σ (n=${m.n})</td>
+        <td class="num">ΣX = ${sumX.toFixed(2)}</td>
+        <td class="num">ΣY = ${sumY.toFixed(2)}</td>
+        <td class="num">${sumDx.toFixed(4)}</td>
+        <td class="num">${sumDy.toFixed(4)}</td>
+        <td class="num">${m.sxySuma.toFixed(4)}</td>
+        <td class="num">${m.sxx.toFixed(4)}</td>
+        <td class="num">${m.syy.toFixed(4)}</td>
+      </tr></tbody></table>`;
+
+      document.getElementById("tab4-aux-resumen").textContent =
+        `Medias: X̄ = ${m.xMedia.toFixed(4)}, Ȳ = ${m.yMedia.toFixed(4)} | ` +
+        `Sxy = ${m.sxySuma.toFixed(4)} / (${m.n} - 1) = ${m.covarianza.toFixed(4)} | ` +
+        `b = ${m.sxySuma.toFixed(4)} / ${m.sxx.toFixed(4)} = ${m.b.toFixed(4)}`;
+      document.getElementById("tab4-aux-wrap").innerHTML = htmlAux;
+
+      actualizarPronosticoEnVivo();
+    }
+
+    function actualizarPronosticoEnVivo() {
+      if (!MODELO_ACTUAL) return;
+      const m = MODELO_ACTUAL;
+      const xNuevo = Number(document.getElementById("tab4-slider").value);
+      const yEst = m.a + m.b * xNuevo;
+      const unidadY = UNIDADES[COL_Y_ACTUAL] || "";
+      const sufijoY = unidadY ? ` ${unidadY}` : "";
+
+      document.getElementById("tab4-slider-val").textContent = `X = ${xNuevo}`;
+      document.getElementById("tab4-pred-label").textContent = `Pronóstico estimado de ${nombreCol(COL_Y_ACTUAL)}`;
+      document.getElementById("tab4-pred-val").textContent = `${yEst.toFixed(2)}${sufijoY}`;
+      document.getElementById("tab4-pred-formula").textContent =
+        `Ŷ = ${m.a.toFixed(4)} + (${m.b.toFixed(4)}) × ${xNuevo} = ${yEst.toFixed(2)}${sufijoY}`;
+
+      const sujetoX = COL_X_ACTUAL === "anillo"
+        ? "por cada anillo adicional de residencia"
+        : `por cada unidad adicional de ${nombreCol(COL_X_ACTUAL).toLowerCase()}`;
+      const accion = m.b >= 0 ? "aumenta" : "disminuye";
+      document.getElementById("tab4-pendiente-desc").innerHTML =
+        `<strong>Interpretación de la pendiente:</strong> ${sujetoX}, el ${nombreCol(COL_Y_ACTUAL).toLowerCase()} estimado ${accion} en promedio <strong>${Math.abs(m.b).toFixed(2)}${sufijoY}</strong>.`;
+
+      const xMin = Math.min(...VX_ACTUAL, xNuevo);
+      const xMax = Math.max(...VX_ACTUAL, xNuevo);
+      const xRecta = [xMin, xMax];
+      const yRecta = xRecta.map((x) => m.a + m.b * x);
+
+      Plotly.newPlot("tab4-scatter", [
+        {
+          type: "scatter",
+          mode: "markers",
+          name: "Datos observados",
+          x: VX_ACTUAL,
+          y: VY_ACTUAL,
+          marker: { color: PALETA_AZUL, size: 8, opacity: 0.78 },
+        },
+        {
+          type: "scatter",
+          mode: "lines",
+          name: "Recta de Mínimos Cuadrados",
+          x: xRecta,
+          y: yRecta,
+          line: { color: PALETA_ACENTO, width: 3 },
+        },
+        {
+          type: "scatter",
+          mode: "markers+text",
+          name: `Pronóstico (X=${xNuevo})`,
+          x: [xNuevo],
+          y: [yEst],
+          text: [`${yEst.toFixed(2)}${sufijoY}`],
+          textposition: "top center",
+          marker: { color: PALETA_VERDE, size: 13, symbol: "diamond", line: { color: "#111", width: 1.5 } },
+        },
+      ], {
+        title: `Dispersión y Regresión: ${nombreCol(COL_X_ACTUAL)} vs. ${nombreCol(COL_Y_ACTUAL)}`,
+        template: "plotly_white",
+        xaxis: { title: nombreCol(COL_X_ACTUAL) },
+        yaxis: { title: nombreCol(COL_Y_ACTUAL) },
+        legend: { orientation: "h", y: -0.22 },
+        margin: { t: 50, b: 80, l: 55, r: 20 },
+      }, { responsive: true });
+    }
+
+    /* ---------------- NAVEGACIÓN Y ARRANQUE ---------------- */
+    function initTabs() {
+      const btns = document.querySelectorAll(".tab-btn");
+      const panels = document.querySelectorAll(".tab-panel");
+      btns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          btns.forEach((b) => b.classList.remove("active"));
+          panels.forEach((p) => p.classList.remove("active"));
+          btn.classList.add("active");
+          const target = document.getElementById(btn.dataset.tab);
+          target.classList.add("active");
+          target.querySelectorAll(".plot-box").forEach((el) => {
+            if (el.data) Plotly.Plots.resize(el);
+          });
+        });
+      });
+    }
+
+    async function bootstrap() {
+      initTabs();
+      try {
+        const resp = await fetch("./data.json");
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        DATA = await resp.json();
+        REGISTROS = DATA.registros;
+        initTab1();
+        initTab2();
+        initTab3();
+        initTab4();
+      } catch (err) {
+        document.querySelector(".container").insertAdjacentHTML(
+          "afterbegin",
+          `<div class="callout callout-orange"><strong>Error al cargar data.json:</strong> ${err.message}. Si abrís este archivo localmente, servilo con un servidor HTTP (por ejemplo <code>python3 -m http.server</code>).</div>`
+        );
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", bootstrap);
+  </script>
+</body>
+</html>
