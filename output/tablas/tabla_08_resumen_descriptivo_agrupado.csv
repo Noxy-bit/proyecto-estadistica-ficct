@@ -1,0 +1,6 @@
+Variable,n,Media_agrupada,Mediana_agrupada,Moda_agrupada,Q1_agrupado,Q3_agrupado,D9_agrupado,Varianza_S2_agrupada,Desv_Est_S_agrupada,CV_%_agrupado,As2_agrupado
+Tiempo de traslado de ida (min),54,52.407,51.25,63.571,39.5,65.0,74.0,264.85,16.274,31.05,0.213
+Gasto semanal (Bs) - Completo,54,31.259,25.75,24.452,17.875,33.625,43.6,715.516,26.749,85.57,0.618
+Gasto semanal (Bs) - Sin atípicos,52,21.423,18.357,16.632,14.179,24.5,31.6,129.014,11.358,53.02,0.81
+Edad (años),54,19.259,19.08,18.926,18.038,20.16,20.808,2.762,1.662,8.63,0.324
+Días de asistencia por semana,54,5.556,5.234,5.143,5.117,5.991,6.136,0.325,0.571,10.27,1.692
