@@ -635,6 +635,48 @@ def _render_pestana_4(df: pd.DataFrame) -> None:
         )
         st.plotly_chart(fig_reg, width="stretch")
 
+    with st.expander("Ver tabla auxiliar de cálculo (Mínimos Cuadrados)", expanded=False):
+        datos_aux = df[[col_x, col_y]].dropna()
+        vx = pd.to_numeric(datos_aux[col_x], errors="coerce")
+        vy = pd.to_numeric(datos_aux[col_y], errors="coerce")
+        validos = vx.notna() & vy.notna()
+        vx = vx[validos]
+        vy = vy[validos]
+
+        x_bar = float(vx.mean())
+        y_bar = float(vy.mean())
+        dx = vx - x_bar
+        dy = vy - y_bar
+        dx_dy = dx * dy
+        dx2 = dx ** 2
+        dy2 = dy ** 2
+
+        tabla_aux = pd.DataFrame({
+            "X": [f"{v:g}" for v in vx],
+            "Y": [f"{v:g}" for v in vy],
+            "X - X̄": [f"{v:.4f}" for v in dx],
+            "Y - Ȳ": [f"{v:.4f}" for v in dy],
+            "(X - X̄)(Y - Ȳ)": [f"{v:.4f}" for v in dx_dy],
+            "(X - X̄)²": [f"{v:.4f}" for v in dx2],
+            "(Y - Ȳ)²": [f"{v:.4f}" for v in dy2],
+        })
+        fila_suma = pd.DataFrame([{
+            "X": f"Σ (n={len(vx)})",
+            "Y": f"ΣY = {vy.sum():.2f}",
+            "X - X̄": f"Σ = {dx.sum():.4f}",
+            "Y - Ȳ": f"Σ = {dy.sum():.4f}",
+            "(X - X̄)(Y - Ȳ)": f"Σ = {dx_dy.sum():.4f}",
+            "(X - X̄)²": f"Σ = {dx2.sum():.4f}",
+            "(Y - Ȳ)²": f"Σ = {dy2.sum():.4f}",
+        }])
+        tabla_aux_total = pd.concat([tabla_aux, fila_suma], ignore_index=True)
+        st.dataframe(tabla_aux_total, width="stretch", hide_index=True)
+        st.caption(
+            f"Medias: X̄ = {x_bar:.4f}, Ȳ = {y_bar:.4f} | "
+            f"Sxy = {dx_dy.sum():.4f} / ({len(vx)} - 1) = {modelo['covarianza_sxy']:.4f} | "
+            f"b = {dx_dy.sum():.4f} / {dx2.sum():.4f} = {modelo['pendiente_b']:.4f}"
+        )
+
 
 def main() -> None:
     st.set_page_config(

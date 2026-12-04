@@ -24,10 +24,13 @@ proyecto-estadistica/
 │   ├── estadistica.py                  # Fórmulas de clase documentadas en español
 │   └── graficos.py                     # Gráficos Plotly (web) y Matplotlib 300 DPI (informe)
 ├── scripts/
-│   └── exportar_informe.py             # Exporta tablas CSV y figuras PNG en output/
+│   ├── exportar_informe.py             # Exporta tablas CSV y figuras PNG en output/
+│   └── analisis.R                      # Análisis completo en R/RStudio (incluye inferencia)
 ├── output/
 │   ├── tablas/                         # Tablas resumen listas para el informe
-│   └── figuras/                        # Gráficos PNG de 300 DPI (APA 7)
+│   ├── figuras/                        # Gráficos PNG de 300 DPI (APA 7, Python)
+│   ├── figuras_R/                      # Gráficos PNG generados con ggplot2 en R
+│   └── resumen_R.txt                   # Resumen completo impreso por analisis.R
 ├── docs/
 │   └── guia_defensa_4_integrantes.md   # Guía de estudio y defensa repartida en 4 bloques
 ├── app.py                              # Aplicación web interactiva en Streamlit
@@ -66,6 +69,24 @@ Los archivos se guardan automáticamente en `output/tablas/` y `output/figuras/`
 ./venv/bin/streamlit run app.py
 ```
 Luego abre en tu navegador la URL local que muestra Streamlit (por defecto `http://localhost:8501`).
+
+---
+
+## Ejecución en R / RStudio
+
+El repositorio también incluye el script autónomo [scripts/analisis.R](scripts/analisis.R) pensado para abrir y explicar en **RStudio** (probado en R 4.5.2 con `readr`, `dplyr` y `ggplot2`).
+
+### Ejecutar desde la terminal
+```bash
+Rscript scripts/analisis.R
+```
+
+### Ejecutar desde RStudio
+1. Abre RStudio y selecciona **File -> Open Project / File...** apuntando a la carpeta del proyecto (`~/proyecto-estadistica`).
+2. Verifica que el directorio de trabajo coincida con la raíz del proyecto (`getwd()`).
+3. Abre [scripts/analisis.R](scripts/analisis.R) y presiona **Source** (o `Ctrl + Shift + Enter`) para ejecutar todo el análisis paso a paso.
+
+Al finalizar, el script imprime el análisis completo en consola, guarda la salida en `output/resumen_R.txt` y genera 3 gráficos `ggplot2` en `output/figuras_R/`.
 
 ---
 
