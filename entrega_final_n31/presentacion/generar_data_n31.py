@@ -2,8 +2,7 @@
 """Genera data_n31.js y los assets locales de la presentación.
 
 Lee exclusivamente los CSV/TXT verificados de entrega_final_n31/salidas_verificadas/tablas/
-y copia los logos oficiales desde entrega_final_n31/assets/. No contiene resultados
-estadísticos copiados manualmente: las cifras derivadas se calculan aquí desde esas tablas.
+y copia los logos oficiales desde entrega_final_n31/assets/.
 """
 
 from __future__ import annotations
@@ -16,6 +15,7 @@ import statistics
 from datetime import datetime, timezone
 from pathlib import Path
 
+from PIL import Image, ImageDraw
 import qrcode
 
 BASE = Path(__file__).resolve().parents[1]
@@ -54,22 +54,63 @@ def porcentaje(rows: list[dict[str, object]], categoria: str) -> float:
     return float(row["porcentaje"])
 
 
+def _draw_octocat_badge(size: int) -> Image.Image:
+    """Dibuja un badge blanco redondeado con el icono Octocat centrado en alta resolución."""
+    scale = 4
+    S = size * scale
+    badge = Image.new("RGBA", (S, S), (255, 255, 255, 0))
+    d = ImageDraw.Draw(badge)
+    pad = int(S * 0.04)
+    d.rounded_rectangle([pad, pad, S - pad, S - pad], radius=int(S * 0.22), fill=(255, 255, 255, 255), outline=(226, 221, 212, 255), width=scale)
+
+    # Silueta minimalista de Octocat en plomo carbón #232629 dentro de un círculo
+    ink = (35, 38, 41, 255)
+    white = (255, 255, 255, 255)
+    cx, cy = S // 2, S // 2
+    r_outer = int(S * 0.37)
+    d.ellipse([cx - r_outer, cy - r_outer, cx + r_outer, cy + r_outer], fill=ink)
+
+    # Orejas triangulares del gato
+    ear_l = [(cx - int(S * 0.16), cy - int(S * 0.10)), (cx - int(S * 0.19), cy - int(S * 0.25)), (cx - int(S * 0.05), cy - int(S * 0.17))]
+    ear_r = [(cx + int(S * 0.16), cy - int(S * 0.10)), (cx + int(S * 0.19), cy - int(S * 0.25)), (cx + int(S * 0.05), cy - int(S * 0.17))]
+    d.polygon(ear_l, fill=white)
+    d.polygon(ear_r, fill=white)
+
+    # Cabeza redondeada
+    hrx, hry = int(S * 0.21), int(S * 0.16)
+    hcy = cy - int(S * 0.04)
+    d.ellipse([cx - hrx, hcy - hry, cx + hrx, hcy + hry], fill=white)
+
+    # Cuerpo / hombros
+    brx, bry = int(S * 0.12), int(S * 0.16)
+    d.ellipse([cx - brx, cy + int(S * 0.06), cx + brx, cy + int(S * 0.38)], fill=white)
+
+    # Cola curva izquierda
+    d.arc([cx - int(S * 0.28), cy + int(S * 0.08), cx - int(S * 0.04), cy + int(S * 0.32)], start=110, end=270, fill=white, width=int(S * 0.045))
+
+    return badge.resize((size, size), Image.Resampling.LANCZOS)
+
+
 def generar_qr() -> None:
     qr = qrcode.QRCode(
         version=None,
         error_correction=qrcode.constants.ERROR_CORRECT_H,
-        box_size=12,
-        border=3,
+        box_size=14,
+        border=2,
     )
     qr.add_data(REPO_URL)
     qr.make(fit=True)
-    img = qr.make_image(fill_color="#07111f", back_color="white").convert("RGB")
-    img.save(OUT_ASSETS / "qr_github_repo.png", optimize=True)
+    img = qr.make_image(fill_color="#232629", back_color="#FFFFFF").convert("RGBA")
+    badge_size = int(img.width * 0.24)
+    badge = _draw_octocat_badge(badge_size)
+    pos = ((img.width - badge_size) // 2, (img.height - badge_size) // 2)
+    img.alpha_composite(badge, pos)
+    img.convert("RGB").save(OUT_ASSETS / "qr_github_repo.png", optimize=True)
 
 
 def main() -> None:
     OUT_ASSETS.mkdir(parents=True, exist_ok=True)
-    for nombre in ("logo_ficct_negro.jpg", "logo_ficct_blanco.png", "logo_uagrm_2.png"):
+    for nombre in ("logo_ficct_blanco.png", "logo_uagrm_2.png"):
         shutil.copy2(ASSETS / nombre, OUT_ASSETS / nombre)
     generar_qr()
 
@@ -170,9 +211,9 @@ def main() -> None:
             "generado_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
             "fuente": "entrega_final_n31/salidas_verificadas/tablas/",
             "n": len(datos),
-            "variables": len(datos_raw[0].keys()) - 6,  # sin fecha, id y 4 columnas original_*
+            "variables": len(datos_raw[0].keys()) - 6,
             "repo": REPO_URL,
-            "video_cierre": (OUT / "video_cierre.mp4").exists(),
+            "video_demo": (OUT / "video_demo_n31.mp4").exists(),
         },
         "datos": datos,
         "limpieza": limpieza,
@@ -196,11 +237,13 @@ def main() -> None:
                 "n": len(tiempo),
                 "media": statistics.fmean(tiempo),
                 "mediana": statistics.median(tiempo),
+                "desviacion": statistics.stdev(tiempo),
             },
             "sin_ids_2_16": {
                 "n": len(tiempo_sin_alertas),
                 "media": statistics.fmean(tiempo_sin_alertas),
                 "mediana": statistics.median(tiempo_sin_alertas),
+                "desviacion": statistics.stdev(tiempo_sin_alertas),
                 "ids_excluidos": [2, 16],
             },
         },

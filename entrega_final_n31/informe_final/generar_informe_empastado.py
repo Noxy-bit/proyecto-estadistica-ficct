@@ -66,7 +66,9 @@ def fmt0(x):
 def fmt_p(x):
     v = float(x)
     if v < 0.001:
-        return f"{v:.2e}".replace("e-0", " × 10⁻").replace("e-", " × 10⁻")
+        mant, exp = f"{v:.2e}".split("e")
+        sup = str(int(exp)).translate(str.maketrans("0123456789-", "⁰¹²³⁴⁵⁶⁷⁸⁹⁻"))
+        return f"{mant.replace('.', ',')} × 10{sup}"
     return fmt(v, 3)
 
 
@@ -784,7 +786,7 @@ def construir_informe():
     add_equation(doc, "log(gasto semanal) = 1,9050 + 0,1329X")
     add_body(doc,
         "Por cada diez minutos adicionales, la media geométrica condicional del gasto se multiplica por exp(0,1329) = 1,1422, equivalente a un cambio estimado "
-        "de 14,22 %. Para 40 minutos, la curva geométrica es aproximadamente Bs 11,44; multiplicada por el factor de smearing, la media corregida es aproximadamente "
+        "de 14,22 %. Para 40 minutos, la curva geométrica es aproximadamente Bs 11,43; multiplicada por el factor de smearing, la media corregida es aproximadamente "
         "Bs 16,50. La pendiente tuvo p = 0,0232 bajo los supuestos del modelo, pero el R² logarítmico de 0,1707 indica capacidad explicativa limitada.")
     add_figure(doc, 9, "Relación exploratoria entre tiempo de ida y gasto semanal",
                GRAFICOS / "regresion_exponencial.png",

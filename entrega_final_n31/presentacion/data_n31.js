@@ -1,12 +1,12 @@
 // Generado por generar_data_n31.py; no editar manualmente.
 window.DATA_N31 = {
   "meta": {
-    "generado_utc": "2026-12-13T16:20:19+00:00",
+    "generado_utc": "2026-12-13T18:09:12+00:00",
     "fuente": "entrega_final_n31/salidas_verificadas/tablas/",
     "n": 31,
     "variables": 11,
     "repo": "https://github.com/Noxy-bit/proyecto-estadistica-ficct",
-    "video_cierre": false
+    "video_demo": true
   },
   "datos": [
     {
@@ -1479,19 +1479,21 @@ window.DATA_N31 = {
   },
   "kpis": {
     "micro_bus": 90.3225806451613,
-    "insatisfaccion": 80.64516129032262,
+    "insatisfaccion": 80.6451612903226,
     "trafico_alto_muy_alto": 45.161290322580605
   },
   "sensibilidad_tiempo": {
     "completo": {
       "n": 31,
       "media": 43.145161290322584,
-      "mediana": 45.0
+      "mediana": 45.0,
+      "desviacion": 30.66409234169153
     },
     "sin_ids_2_16": {
       "n": 29,
       "media": 46.01724137931034,
       "mediana": 45.0,
+      "desviacion": 29.58054463138999,
       "ids_excluidos": [
         2,
         16
@@ -2109,9 +2111,9 @@ window.DATA_N31 = {
     },
     "n": 30,
     "excluidos_gasto_cero": 1,
-    "smearing": 1.4427918132929805,
-    "r2_log": 0.17073940975359037,
-    "r2_log_ajustado": 0.14112296010193293,
+    "smearing": 1.4427918132929802,
+    "r2_log": 0.17073940975359048,
+    "r2_log_ajustado": 0.14112296010193304,
     "cambio_10min_porcentaje": 14.21564495444414,
     "puntos": [
       {

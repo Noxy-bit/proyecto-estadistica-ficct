@@ -1,63 +1,170 @@
 {
-  "láminas": [
-    {
-      "slide": 1,
-      "scrollHeight": 768,
-      "clientHeight": 768,
-      "scrollWidth": 1366,
-      "clientWidth": 1366,
-      "fuera": []
+  "file_mode": {
+    "url": "file:///home/noxy/proyecto-estadistica/entrega_final_n31/presentacion/index.html",
+    "láminas": [
+      {
+        "slide": 1,
+        "scrollHeight": 768,
+        "clientHeight": 768,
+        "scrollWidth": 1366,
+        "clientWidth": 1366,
+        "fuera": []
+      },
+      {
+        "slide": 2,
+        "scrollHeight": 768,
+        "clientHeight": 768,
+        "scrollWidth": 1366,
+        "clientWidth": 1366,
+        "fuera": []
+      },
+      {
+        "slide": 3,
+        "scrollHeight": 768,
+        "clientHeight": 768,
+        "scrollWidth": 1366,
+        "clientWidth": 1366,
+        "fuera": []
+      },
+      {
+        "slide": 4,
+        "scrollHeight": 768,
+        "clientHeight": 768,
+        "scrollWidth": 1366,
+        "clientWidth": 1366,
+        "fuera": []
+      },
+      {
+        "slide": 5,
+        "scrollHeight": 768,
+        "clientHeight": 768,
+        "scrollWidth": 1366,
+        "clientWidth": 1366,
+        "fuera": []
+      },
+      {
+        "slide": 6,
+        "scrollHeight": 768,
+        "clientHeight": 768,
+        "scrollWidth": 1366,
+        "clientWidth": 1366,
+        "fuera": []
+      },
+      {
+        "slide": 7,
+        "scrollHeight": 768,
+        "clientHeight": 768,
+        "scrollWidth": 1366,
+        "clientWidth": 1366,
+        "fuera": []
+      }
+    ],
+    "interacciones": {
+      "media_31": "43.15 min",
+      "media_29": "46.02 min",
+      "mediana_29": "45.00 min",
+      "P(A|B)": "75.00%",
+      "P(A)": "70.97%",
+      "P(B|A)": "95.45%",
+      "log_45": "71.12%",
+      "log_90": "73.84%",
+      "exp_geo_40": "Bs 11.43",
+      "exp_corr_40": "Bs 16.50",
+      "exp_geo_60": "Bs 14.92",
+      "video": {
+        "readyState": 4,
+        "duration": 50,
+        "videoWidth": 1920,
+        "videoHeight": 1080,
+        "error": null
+      }
     },
-    {
-      "slide": 2,
-      "scrollHeight": 768,
-      "clientHeight": 768,
-      "scrollWidth": 1366,
-      "clientWidth": 1366,
-      "fuera": []
+    "console_errors": [],
+    "page_errors": [],
+    "failed_requests": []
+  },
+  "http_mode": {
+    "url": "http://127.0.0.1:42043/index.html",
+    "láminas": [
+      {
+        "slide": 1,
+        "scrollHeight": 768,
+        "clientHeight": 768,
+        "scrollWidth": 1366,
+        "clientWidth": 1366,
+        "fuera": []
+      },
+      {
+        "slide": 2,
+        "scrollHeight": 768,
+        "clientHeight": 768,
+        "scrollWidth": 1366,
+        "clientWidth": 1366,
+        "fuera": []
+      },
+      {
+        "slide": 3,
+        "scrollHeight": 768,
+        "clientHeight": 768,
+        "scrollWidth": 1366,
+        "clientWidth": 1366,
+        "fuera": []
+      },
+      {
+        "slide": 4,
+        "scrollHeight": 768,
+        "clientHeight": 768,
+        "scrollWidth": 1366,
+        "clientWidth": 1366,
+        "fuera": []
+      },
+      {
+        "slide": 5,
+        "scrollHeight": 768,
+        "clientHeight": 768,
+        "scrollWidth": 1366,
+        "clientWidth": 1366,
+        "fuera": []
+      },
+      {
+        "slide": 6,
+        "scrollHeight": 768,
+        "clientHeight": 768,
+        "scrollWidth": 1366,
+        "clientWidth": 1366,
+        "fuera": []
+      },
+      {
+        "slide": 7,
+        "scrollHeight": 768,
+        "clientHeight": 768,
+        "scrollWidth": 1366,
+        "clientWidth": 1366,
+        "fuera": []
+      }
+    ],
+    "interacciones": {
+      "media_31": "43.15 min",
+      "media_29": "46.02 min",
+      "mediana_29": "45.00 min",
+      "P(A|B)": "75.00%",
+      "P(A)": "70.97%",
+      "P(B|A)": "95.45%",
+      "log_45": "71.12%",
+      "log_90": "73.84%",
+      "exp_geo_40": "Bs 11.43",
+      "exp_corr_40": "Bs 16.50",
+      "exp_geo_60": "Bs 14.92",
+      "video": {
+        "readyState": 4,
+        "duration": 50,
+        "videoWidth": 1920,
+        "videoHeight": 1080,
+        "error": null
+      }
     },
-    {
-      "slide": 3,
-      "scrollHeight": 768,
-      "clientHeight": 768,
-      "scrollWidth": 1366,
-      "clientWidth": 1366,
-      "fuera": []
-    },
-    {
-      "slide": 4,
-      "scrollHeight": 768,
-      "clientHeight": 768,
-      "scrollWidth": 1366,
-      "clientWidth": 1366,
-      "fuera": []
-    },
-    {
-      "slide": 5,
-      "scrollHeight": 768,
-      "clientHeight": 768,
-      "scrollWidth": 1366,
-      "clientWidth": 1366,
-      "fuera": []
-    },
-    {
-      "slide": 6,
-      "scrollHeight": 768,
-      "clientHeight": 768,
-      "scrollWidth": 1366,
-      "clientWidth": 1366,
-      "fuera": []
-    },
-    {
-      "slide": 7,
-      "scrollHeight": 768,
-      "clientHeight": 768,
-      "scrollWidth": 1366,
-      "clientWidth": 1366,
-      "fuera": []
-    }
-  ],
-  "console_errors": [],
-  "page_errors": [],
-  "failed_requests": []
+    "console_errors": [],
+    "page_errors": [],
+    "failed_requests": []
+  }
 }

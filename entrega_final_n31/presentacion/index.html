@@ -3,266 +3,259 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Transporte Estudiantil FICCT — MAT 202 SC</title>
-  <link rel="icon" href="assets/logo_ficct_negro.jpg">
+  <title>Transporte Estudiantil FICCT — MAT 202 SC (n = 31)</title>
+  <link rel="icon" href="assets/logo_ficct_blanco.png">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <main id="deck" class="deck" aria-live="polite">
-    <section class="slide cover active" data-title="Portada">
-      <div class="cover-grid">
-        <div class="cover-copy">
-          <div class="eyebrow">Probabilidad y Estadística I · MAT 202 · Grupo SC</div>
-          <h1>Transporte estudiantil FICCT</h1>
-          <p class="subtitle">Evidencia real, probabilidad y regresión para entender la movilidad hacia la facultad</p>
-          <div class="cover-meta">
-            <span>Docente: <strong>Ing. Diego Antequera Virhuez</strong></span>
-            <span class="badge-n">Corte oficial verificado · n = 31</span>
-          </div>
-          <div class="team-card">
-            <h2>Integrantes</h2>
-            <ol>
-              <li><span>Saul Pedrazas Yepez</span><b>226017885</b></li>
-              <li><span>Oscar Alejandro Nava Orihuela</span><b>226037215</b></li>
-              <li><span>Matías Cesar Montaño Salamanca</span><b>226037150</b></li>
-              <li><span>Fabricio Lupati Azurduy</span><b>226111652</b></li>
-            </ol>
-          </div>
+
+    <!-- LÁMINA 1: PORTADA -->
+    <section class="slide slide-cover active" data-title="Portada">
+      <div class="cover-top">
+        <span class="kicker">MAT 202 · FICCT — UAGRM · Ing. Diego Antequera</span>
+        <div class="logos-inline">
+          <img src="assets/logo_uagrm_2.png" alt="Logo UAGRM">
+          <img src="assets/logo_ficct_blanco.png" alt="Logo FICCT">
         </div>
-        <aside class="cover-side">
-          <div class="logos-row">
-            <div class="logo-tile light"><img src="assets/logo_uagrm_2.png" alt="Logo UAGRM"></div>
-            <div class="logo-tile light"><img src="assets/logo_ficct_negro.jpg" alt="Logo FICCT"></div>
-          </div>
-          <div class="qr-card">
-            <div class="qr-wrap">
-              <img class="qr-img" src="assets/qr_github_repo.png" alt="Código QR del repositorio GitHub">
-              <div class="octocat" aria-hidden="true">
-                <svg viewBox="0 0 24 24" role="img"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
-              </div>
-            </div>
-            <span>Repositorio oficial</span>
-            <small>github.com/Noxy-bit/proyecto-estadistica-ficct</small>
-          </div>
-        </aside>
+      </div>
+
+      <div class="cover-center">
+        <div class="cover-headline">
+          <h1>Transporte estudiantil</h1>
+          <p class="lead">Movilidad, tardanza y gasto hacia la facultad.</p>
+        </div>
+        <div class="hero-stat">
+          <span class="hero-num">n = 31</span>
+          <span class="hero-cap">Corte oficial verificado</span>
+        </div>
+      </div>
+
+      <div class="cover-bottom">
+        <ul class="team-row" aria-label="Integrantes">
+          <li><strong>Saul Pedrazas Yepez</strong><span>226017885</span></li>
+          <li><strong>Oscar Alejandro Nava Orihuela</strong><span>226037215</span></li>
+          <li><strong>Matías Cesar Montaño Salamanca</strong><span>226037150</span></li>
+          <li><strong>Fabricio Lupati Azurduy</strong><span>226111652</span></li>
+        </ul>
+        <div class="qr-discrete" title="github.com/Noxy-bit/proyecto-estadistica-ficct">
+          <img src="assets/qr_github_repo.png" alt="QR repositorio GitHub">
+          <span>Repo GitHub</span>
+        </div>
       </div>
     </section>
 
-    <section class="slide" data-title="Problema y transparencia">
-      <header class="slide-header">
-        <span class="slide-kicker">01 · Marco de datos</span>
-        <h2>Problema, flujo y transparencia de datos</h2>
+    <!-- LÁMINA 2: FLUJO Y AUDITORÍA -->
+    <section class="slide" data-title="Datos y auditoría">
+      <header class="slide-head">
+        <span class="kicker">01 · Transparencia</span>
+        <h2>Datos reales sin supuestos</h2>
       </header>
-      <div class="pipeline" aria-label="Pipeline de datos">
-        <div class="pipe-node"><b>Google Forms</b><span>31 respuestas reales</span></div>
-        <div class="pipe-arrow"></div>
-        <div class="pipe-node"><b>CSV original</b><span>Sin edición manual</span></div>
-        <div class="pipe-arrow"></div>
-        <div class="pipe-node"><b>Limpieza auditable en R</b><span>Registro ID por ID</span></div>
-        <div class="pipe-arrow"></div>
-        <div class="pipe-node"><b>stats + Shiny</b><span>Resultados reproducibles</span></div>
-      </div>
-      <div class="kpi-grid three">
-        <div class="kpi"><span id="kpi-n">—</span><small>respuestas</small></div>
-        <div class="kpi"><span id="kpi-vars">—</span><small>variables</small></div>
-        <div class="kpi clean"><span>0</span><small>datos inventados</small></div>
-      </div>
-      <details class="cleaning-card">
-        <summary><span>Ver limpieza real y alertas de revisión</span><b>auditable</b></summary>
-        <div id="cleaning-highlights" class="cleaning-highlights"></div>
-        <div class="table-scroll">
-          <table id="cleaning-table" class="data-table compact"></table>
+
+      <div class="audit-hero">
+        <div class="card stat-giant">
+          <span class="giant-val count-num" data-target="0">0</span>
+          <span class="giant-lbl">datos inventados · <strong id="audit-n">31</strong> encuestas, <strong id="audit-vars">11</strong> variables</span>
         </div>
-      </details>
+        <div class="flow-strip" aria-label="Flujo reproducible">
+          <div class="flow-step"><b>Forms</b><span>Encuesta</span></div>
+          <span class="flow-sep" aria-hidden="true">→</span>
+          <div class="flow-step"><b>CSV</b><span>Sin edición</span></div>
+          <span class="flow-sep" aria-hidden="true">→</span>
+          <div class="flow-step"><b>R (stats)</b><span>Registro ID</span></div>
+          <span class="flow-sep" aria-hidden="true">→</span>
+          <div class="flow-step"><b>Shiny</b><span>En vivo</span></div>
+        </div>
+      </div>
+
+      <div class="two-notes">
+        <div class="card note-pill"><b>3 intervalos</b><span>Normalizados por punto medio (IDs 9 y 25).</span></div>
+        <div class="card note-pill accent-border"><b>2 alertas</b><span>Tiempos de 1 y 2 min marcados para confirmar.</span></div>
+      </div>
     </section>
 
+    <!-- LÁMINA 3: ESTADÍSTICA DESCRIPTIVA -->
     <section class="slide" data-title="Descriptiva">
-      <header class="slide-header slim">
-        <span class="slide-kicker">02 · Estadística descriptiva</span>
-        <h2>Distribución de tiempo y gasto semanal</h2>
+      <header class="slide-head">
+        <span class="kicker">02 · Descriptiva</span>
+        <h2>Tiempo de ida y micro</h2>
       </header>
-      <div class="kpi-grid three top-kpis">
-        <div class="kpi cyan"><span id="kpi-micro">—</span><small>usa micro o bus</small></div>
-        <div class="kpi magenta"><span id="kpi-insat">—</span><small>insatisfacción 1–3</small></div>
-        <div class="kpi amber"><span id="kpi-trafico">—</span><small>tráfico alto/muy alto</small></div>
-      </div>
-      <div class="charts-two">
-        <article class="chart-card">
-          <div class="chart-title"><h3>Tiempo de ida</h3><span>Sturges k = 6 · amplitud 20 min</span></div>
-          <div class="chart-box"><canvas id="histTiempo"></canvas></div>
-        </article>
-        <article class="chart-card">
-          <div class="chart-title"><h3>Gasto semanal</h3><span>Bolivianos por semana</span></div>
-          <div class="chart-box"><canvas id="histGasto"></canvas></div>
-        </article>
-      </div>
-      <div class="sensitivity-card">
-        <div>
-          <h3>Sensibilidad de la media de tiempo</h3>
-          <p>La mediana permanece estable aunque se retiren los dos valores pendientes de confirmar.</p>
-        </div>
-        <div class="switch-wrap" role="group" aria-label="Sensibilidad n">
-          <button class="switch-btn active" data-sens="completo">n = 31 completo</button>
-          <button class="switch-btn" data-sens="sin_ids_2_16">sin IDs 2 y 16 · n = 29</button>
-        </div>
-        <div class="sensitivity-readout">
-          <div><small>Media</small><b id="sens-media">—</b></div>
-          <div><small>Mediana</small><b id="sens-mediana">—</b></div>
-        </div>
-      </div>
-    </section>
 
-    <section class="slide" data-title="Probabilidad y Bayes">
-      <header class="slide-header slim">
-        <span class="slide-kicker">03 · Probabilidades</span>
-        <h2>Transporte, tardanza y Teorema de Bayes</h2>
-      </header>
-      <div class="prob-layout">
-        <article class="matrix-card">
-          <div class="matrix-head">
-            <h3>Matriz de contingencia</h3>
-            <p>Pasa el cursor o usa los pasos para resaltar los eventos.</p>
-          </div>
-          <div id="contingency-matrix" class="contingency-matrix"></div>
-        </article>
-        <article class="prob-steps-card">
-          <div class="prob-buttons" id="prob-buttons"></div>
-          <div class="prob-display">
-            <span id="prob-label">Selecciona un paso</span>
-            <strong id="prob-value">—</strong>
-            <p id="prob-explain">Cada botón muestra el conjunto usado en el cálculo.</p>
-          </div>
-          <div class="bayes-note">
-            <b>Verificación de Bayes</b>
-            <span id="bayes-check">—</span>
-          </div>
-        </article>
-      </div>
-    </section>
-
-    <section class="slide" data-title="Regresión logística">
-      <header class="slide-header slim">
-        <span class="slide-kicker">04 · Modelo no lineal I</span>
-        <h2>Regresión Logística Binaria · n = 31</h2>
-      </header>
-      <div class="model-layout">
-        <aside class="model-info">
-          <div class="mini-point"><b>Definición</b><span>Estima la probabilidad de un resultado binario.</span></div>
-          <div class="mini-point"><b>Ámbito</b><span>Respuestas Sí/No, aprobación, abandono o presencia de un evento.</span></div>
-          <div class="mini-point"><b>Variables</b><span>Y: reportó tardanza · X: tiempo habitual de ida.</span></div>
-          <div class="mini-point"><b>Interpretación</b><span id="log-or-text">—</span></div>
-          <div class="equation-box" id="log-equation">—</div>
-          <div class="warning-note" id="log-pnote">—</div>
-        </aside>
-        <article class="regression-card">
-          <div class="regression-head">
-            <h3>Probabilidad estimada de reportar tardanza</h3>
-            <span>31 puntos reales · curva logit</span>
-          </div>
-          <div id="logistic-chart" class="svg-chart"></div>
-          <div class="slider-row">
-            <label for="log-slider">Tiempo de ida <b id="log-x-label">45 min</b></label>
-            <input id="log-slider" type="range" min="1" max="120" value="45" step="1">
-            <div class="prediction-pill"><span>Probabilidad estimada</span><b id="log-pred">—</b></div>
-          </div>
-        </article>
-      </div>
-    </section>
-
-    <section class="slide" data-title="Regresión exponencial">
-      <header class="slide-header slim">
-        <span class="slide-kicker">05 · Modelo no lineal II</span>
-        <h2>Regresión Exponencial · n = 30</h2>
-      </header>
-      <div class="model-layout">
-        <aside class="model-info">
-          <div class="mini-point"><b>Definición</b><span>Modela crecimiento multiplicativo mediante log(Y).</span></div>
-          <div class="mini-point"><b>Ámbito</b><span>Variables positivas con cambio porcentual aproximadamente constante.</span></div>
-          <div class="mini-point"><b>Variables</b><span>Y: gasto semanal en Bs · X: tiempo habitual de ida.</span></div>
-          <div class="mini-point"><b>Interpretación</b><span id="exp-change-text">—</span></div>
-          <div class="equation-box" id="exp-equation">—</div>
-          <div class="warning-note" id="exp-pnote">—</div>
-        </aside>
-        <article class="regression-card">
-          <div class="regression-head">
-            <h3>Gasto semanal estimado</h3>
-            <span>Excluye una observación con gasto = 0</span>
-          </div>
-          <div id="exponential-chart" class="svg-chart"></div>
-          <div class="slider-row dual">
-            <label for="exp-slider">Tiempo de ida <b id="exp-x-label">40 min</b></label>
-            <input id="exp-slider" type="range" min="1" max="120" value="40" step="1">
-            <div class="prediction-pill"><span>Geométrica</span><b id="exp-pred-geo">—</b></div>
-            <div class="prediction-pill corrected"><span>Media corregida</span><b id="exp-pred-corr">—</b></div>
-          </div>
-        </article>
-      </div>
-    </section>
-
-    <section class="slide" data-title="Demo y cierre">
-      <header class="slide-header slim">
-        <span class="slide-kicker">06 · Demo en vivo y cierre</span>
-        <h2>De la presentación a RStudio + Shiny</h2>
-      </header>
-      <div class="closing-grid">
-        <article class="demo-card">
-          <div class="alt-tab">Alt + Tab</div>
-          <h3>Abrir RStudio → <code>proyecto_shiny.R</code></h3>
-          <p>Mostrar carga del CSV, limpieza, tablas, modelos y descarga de resultados en vivo.</p>
-          <div class="function-cloud">
-            <span>glm</span><span>lm</span><span>quantile(..., type = 7)</span><span>sd</span><span>var</span><span>fileInput</span><span>observeEvent</span><span>renderTable</span><span>renderImage</span><span>downloadHandler</span>
-          </div>
-        </article>
-        <article class="video-card">
-          <h3>Espacio para video de cierre</h3>
-          <div class="video-placeholder">
-            <span>video_cierre.mp4</span>
-            <small>Coloca el archivo junto a index.html y ejecuta generar_data_n31.py para incrustarlo sin errores.</small>
-          </div>
-        </article>
-        <article class="conclusions-card">
-          <h3>Conclusiones honestas</h3>
-          <ul id="conclusions-list">
-            <li>La tardanza reportada es alta y concentra la atención del problema de movilidad.</li>
-            <li>Micro/bus domina la movilidad; por eso la probabilidad condicional es relevante.</li>
-            <li>Los modelos son exploratorios: muestra voluntaria, n pequeño y dos tiempos por confirmar.</li>
-          </ul>
-        </article>
-        <aside class="qr-card final-qr">
-          <div class="qr-wrap small">
-            <img class="qr-img" src="assets/qr_github_repo.png" alt="Código QR del repositorio GitHub">
-            <div class="octocat" aria-hidden="true">
-              <svg viewBox="0 0 24 24" role="img"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+      <div class="desc-grid">
+        <div class="card chart-panel">
+          <div class="panel-top">
+            <h3>Histograma: tiempo de ida (Sturges k = 6)</h3>
+            <div class="legend-inline">
+              <span><i class="dot accent"></i>Media</span>
+              <span><i class="dot ink"></i>Mediana</span>
             </div>
           </div>
-          <span>Repositorio y código fuente</span>
+          <div id="hist-tiempo" class="svg-wrap"></div>
+        </div>
+
+        <aside class="desc-side">
+          <div class="card kpi-bars">
+            <div class="bar-item">
+              <div class="bar-label"><span>Uso de micro o bus</span><strong id="kpi-micro">90.32%</strong></div>
+              <div class="bar-track"><div class="bar-fill ink" data-width="90.32"></div></div>
+            </div>
+            <div class="bar-item">
+              <div class="bar-label"><span>Insatisfacción (niveles 1–3)</span><strong id="kpi-insat">80.65%</strong></div>
+              <div class="bar-track"><div class="bar-fill accent" data-width="80.65"></div></div>
+            </div>
+          </div>
+
+          <div class="card sens-panel">
+            <div class="switch-group" role="group" aria-label="Sensibilidad de muestra">
+              <button class="seg-btn active" data-sens="completo">n = 31 completo</button>
+              <button class="seg-btn" data-sens="sin_ids_2_16">sin IDs 2 y 16 (n = 29)</button>
+            </div>
+            <div class="sens-metrics">
+              <div><small>Media</small><strong id="sens-media">43.15 min</strong></div>
+              <div><small>Mediana</small><strong id="sens-mediana">45.00 min</strong></div>
+              <div><small>DE</small><strong id="sens-de">30.66</strong></div>
+            </div>
+            <p class="micro-caption">La mediana (45.00 min) resiste valores extremos.</p>
+          </div>
         </aside>
       </div>
     </section>
+
+    <!-- LÁMINA 4: PROBABILIDADES Y BAYES -->
+    <section class="slide" data-title="Probabilidades y Bayes">
+      <header class="slide-head">
+        <span class="kicker">03 · Probabilidades</span>
+        <h2>Tres de cada cuatro llegan tarde</h2>
+      </header>
+
+      <div class="prob-grid">
+        <div class="card matrix-panel">
+          <div class="panel-top">
+            <h3>Matriz Transporte × Tardanza (n = 31)</h3>
+            <span class="micro-muted">Clic para filtrar</span>
+          </div>
+          <div id="contingency-matrix" class="matrix-wrap"></div>
+        </div>
+
+        <aside class="card prob-panel">
+          <div id="prob-buttons" class="prob-btn-grid"></div>
+          <div class="prob-readout">
+            <span id="prob-label">P(A | B) · Tardanza dado micro</span>
+            <strong id="prob-value">75.00%</strong>
+            <p id="prob-explain">21 de 28 estudiantes en micro reportaron tardanza.</p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- LÁMINA 5: REGRESIÓN LOGÍSTICA -->
+    <section class="slide" data-title="Regresión logística">
+      <header class="slide-head">
+        <span class="kicker">04 · Logística binaria (n = 31)</span>
+        <h2>El tiempo no explica la tardanza</h2>
+      </header>
+
+      <div class="model-grid">
+        <div class="card chart-panel">
+          <div class="panel-top">
+            <h3>Curva logit: probabilidad de tardanza</h3>
+            <span class="micro-muted">logit(p) = 0.7649 + 0.0303·(X/10)</span>
+          </div>
+          <div id="logistic-chart" class="svg-wrap"></div>
+          <div class="slider-bar">
+            <label for="log-slider">Tiempo de ida: <strong id="log-x-label">45 min</strong></label>
+            <input id="log-slider" type="range" min="1" max="120" value="45" step="1">
+          </div>
+        </div>
+
+        <aside class="model-side">
+          <div class="card readout-card">
+            <small>Probabilidad estimada</small>
+            <strong id="log-pred" class="big-accent">71.12%</strong>
+            <span id="log-sub" class="micro-muted">a 45 min de viaje</span>
+          </div>
+          <div class="card facts-card">
+            <div><small>Valor p (pendiente)</small><strong id="log-p">0.821</strong></div>
+            <div><small>Razón de odds (10 min)</small><strong id="log-or">1.031</strong></div>
+            <p class="micro-caption">Y: tardanza (Sí/No) · X: minutos. Efecto no significativo.</p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- LÁMINA 6: REGRESIÓN EXPONENCIAL -->
+    <section class="slide" data-title="Regresión exponencial">
+      <header class="slide-head">
+        <span class="kicker">05 · Exponencial (n = 30)</span>
+        <h2>Más minutos, mayor gasto semanal</h2>
+      </header>
+
+      <div class="model-grid">
+        <div class="card chart-panel">
+          <div class="panel-top">
+            <h3>Gasto semanal (Bs) vs. tiempo de ida</h3>
+            <div class="legend-inline">
+              <span><i class="dot ink"></i>Geométrica</span>
+              <span><i class="dot accent"></i>Smearing (1.4428)</span>
+            </div>
+          </div>
+          <div id="exponential-chart" class="svg-wrap"></div>
+          <div class="slider-bar">
+            <label for="exp-slider">Tiempo de ida: <strong id="exp-x-label">40 min</strong></label>
+            <input id="exp-slider" type="range" min="1" max="120" value="40" step="1">
+          </div>
+        </div>
+
+        <aside class="model-side">
+          <div class="card readout-card dual">
+            <div><small>Curva geométrica</small><strong id="exp-pred-geo">Bs 11.43</strong></div>
+            <div class="divider-v"></div>
+            <div><small>Media smearing</small><strong id="exp-pred-corr" class="big-accent">Bs 16.50</strong></div>
+          </div>
+          <div class="card facts-card">
+            <div><small>Cambio / 10 min</small><strong id="exp-chg">+14.22%</strong></div>
+            <div><small>R² log · p-valor</small><strong id="exp-r2">0.1707 · 0.023</strong></div>
+            <p class="micro-caption">Excluye 1 caso con gasto = 0 Bs (log indefinido).</p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- LÁMINA 7: DEMO EN VIVO Y VIDEO -->
+    <section class="slide" data-title="Demo y video">
+      <header class="slide-head">
+        <span class="kicker">06 · Cierre</span>
+        <h2>De R Shiny al video demo</h2>
+      </header>
+
+      <div class="closing-grid">
+        <div class="card demo-panel">
+          <span class="pill-tag">En vivo · RStudio</span>
+          <h3>proyecto_shiny.R</h3>
+          <div class="code-chain">
+            <span>CSV</span><span>→</span><span>glm / lm</span><span>→</span><span>Shiny</span>
+          </div>
+          <p class="micro-caption">Muestra voluntaria exploratoria (n = 31); cifras reproducibles en R.</p>
+        </div>
+
+        <div class="card video-panel">
+          <video id="demo-video" controls preload="metadata" playsinline src="video_demo_n31.mp4">
+            Tu navegador no soporta reproducción HTML5.
+          </video>
+        </div>
+      </div>
+    </section>
+
   </main>
 
-  <aside id="notes-panel" class="notes-panel hidden" aria-label="Modo notas y cronómetro">
-    <div class="notes-title"><b>Notas</b><span>tecla N</span></div>
-    <div id="timer" class="timer">5:00</div>
-    <div class="notes-actions">
-      <button id="timer-toggle">Iniciar</button>
-      <button id="timer-reset">Reiniciar</button>
-    </div>
-    <p id="speaker-note">Portada: presentar equipo, docente y corte oficial n = 31.</p>
-  </aside>
-
-  <button id="notes-toggle" class="notes-toggle" title="Modo notas / cronómetro (N)">5:00</button>
-
-  <nav class="bottom-nav" aria-label="Navegación de láminas">
-    <button id="prev-slide" class="nav-arrow" aria-label="Lámina anterior">‹</button>
-    <div id="slide-dots" class="slide-dots"></div>
-    <button id="next-slide" class="nav-arrow" aria-label="Lámina siguiente">›</button>
-    <div class="progress-line"><span id="progress-fill"></span></div>
+  <nav class="deck-nav" aria-label="Navegación">
+    <button id="prev-slide" class="nav-btn" aria-label="Lámina anterior">‹</button>
+    <div id="slide-dots" class="nav-dots"></div>
+    <button id="next-slide" class="nav-btn" aria-label="Lámina siguiente">›</button>
+    <span class="nav-count"><span id="current-slide">1</span> / 7</span>
   </nav>
+  <div class="progress-bar"><span id="progress-fill"></span></div>
 
-  <div class="slide-counter"><span id="current-slide">1</span> / 7</div>
-
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="data_n31.js"></script>
   <script src="app.js"></script>
 </body>
