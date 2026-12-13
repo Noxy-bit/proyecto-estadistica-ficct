@@ -253,7 +253,7 @@ def configurar_documento():
     sec.top_margin = Cm(2.54)
     sec.bottom_margin = Cm(2.54)
     sec.right_margin = Cm(2.54)
-    sec.left_margin = Cm(3.0)
+    sec.left_margin = Cm(3.5)
     sec.header_distance = Cm(1.27)
     sec.footer_distance = Cm(1.27)
     sec.different_first_page_header_footer = True
@@ -264,19 +264,23 @@ def configurar_documento():
         st.font.name = FONT
         st.font.size = Pt(12)
         st._element.rPr.rFonts.set(qn("w:eastAsia"), FONT)
+        st.paragraph_format.widow_control = True
     normal = styles["Normal"]
     normal.paragraph_format.line_spacing = 2
     normal.paragraph_format.space_after = Pt(0)
     normal.paragraph_format.space_before = Pt(0)
+    normal.paragraph_format.widow_control = True
 
     styles["Heading 1"].font.bold = True
     styles["Heading 1"].font.size = Pt(12)
     styles["Heading 1"].font.color.rgb = RGBColor(0, 0, 0)
     styles["Heading 1"].paragraph_format.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    styles["Heading 1"].paragraph_format.space_before = Pt(0)
-    styles["Heading 1"].paragraph_format.space_after = Pt(12)
-    styles["Heading 1"].paragraph_format.line_spacing = 1
+    styles["Heading 1"].paragraph_format.space_before = Pt(14)
+    styles["Heading 1"].paragraph_format.space_after = Pt(4)
+    styles["Heading 1"].paragraph_format.line_spacing = 2
     styles["Heading 1"].paragraph_format.keep_with_next = True
+    styles["Heading 1"].paragraph_format.keep_together = True
+    styles["Heading 1"].paragraph_format.widow_control = True
 
     styles["Heading 2"].font.bold = True
     styles["Heading 2"].font.size = Pt(12)
@@ -284,8 +288,10 @@ def configurar_documento():
     styles["Heading 2"].paragraph_format.alignment = WD_ALIGN_PARAGRAPH.LEFT
     styles["Heading 2"].paragraph_format.space_before = Pt(12)
     styles["Heading 2"].paragraph_format.space_after = Pt(0)
-    styles["Heading 2"].paragraph_format.line_spacing = 1
+    styles["Heading 2"].paragraph_format.line_spacing = 2
     styles["Heading 2"].paragraph_format.keep_with_next = True
+    styles["Heading 2"].paragraph_format.keep_together = True
+    styles["Heading 2"].paragraph_format.widow_control = True
 
     styles["Heading 3"].font.bold = True
     styles["Heading 3"].font.color.rgb = RGBColor(0, 0, 0)
@@ -293,8 +299,10 @@ def configurar_documento():
     styles["Heading 3"].font.size = Pt(12)
     styles["Heading 3"].paragraph_format.space_before = Pt(8)
     styles["Heading 3"].paragraph_format.space_after = Pt(0)
-    styles["Heading 3"].paragraph_format.line_spacing = 1
+    styles["Heading 3"].paragraph_format.line_spacing = 2
     styles["Heading 3"].paragraph_format.keep_with_next = True
+    styles["Heading 3"].paragraph_format.keep_together = True
+    styles["Heading 3"].paragraph_format.widow_control = True
 
     header = sec.header
     hp = header.paragraphs[0]
@@ -303,34 +311,57 @@ def configurar_documento():
     return doc
 
 
-def add_body(doc, text, indent=True, align=WD_ALIGN_PARAGRAPH.LEFT):
+def add_body(doc, text, indent=True, align=WD_ALIGN_PARAGRAPH.LEFT, keep_with_next=False):
     p = doc.add_paragraph()
     p.alignment = align
     p.paragraph_format.line_spacing = 2
+    p.paragraph_format.space_before = Pt(0)
+    p.paragraph_format.space_after = Pt(0)
+    p.paragraph_format.widow_control = True
+    p.paragraph_format.keep_with_next = keep_with_next
     if indent:
         p.paragraph_format.first_line_indent = Cm(1.27)
     para_text(p, text, 12)
     return p
 
 
-def add_h1(doc, text, page_break=True):
+def add_h1(doc, text, page_break=False):
     p = doc.add_heading(text, level=1)
     p.paragraph_format.page_break_before = page_break
+    if page_break:
+        p.paragraph_format.space_before = Pt(0)
+    p.paragraph_format.keep_with_next = True
+    p.paragraph_format.keep_together = True
+    p.paragraph_format.widow_control = True
     return p
 
 
-def add_h2(doc, text):
-    return doc.add_heading(text, level=2)
+def add_h2(doc, text, page_break=False):
+    p = doc.add_heading(text, level=2)
+    p.paragraph_format.page_break_before = page_break
+    p.paragraph_format.keep_with_next = True
+    p.paragraph_format.keep_together = True
+    p.paragraph_format.widow_control = True
+    return p
 
 
 def add_h3(doc, text):
-    return doc.add_heading(text, level=3)
+    p = doc.add_heading(text, level=3)
+    p.paragraph_format.keep_with_next = True
+    p.paragraph_format.keep_together = True
+    p.paragraph_format.widow_control = True
+    return p
 
 
-def add_equation(doc, text):
+def add_equation(doc, text, keep_with_next=True):
     p = doc.add_paragraph()
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p.paragraph_format.line_spacing = 1.5
+    p.paragraph_format.space_before = Pt(2)
+    p.paragraph_format.space_after = Pt(2)
+    p.paragraph_format.keep_with_next = keep_with_next
+    p.paragraph_format.keep_together = True
+    p.paragraph_format.widow_control = True
     r = p.add_run(text)
     set_run_font(r, 12, italic=True, font="Cambria Math")
     return p
@@ -338,8 +369,11 @@ def add_equation(doc, text):
 
 def add_note(doc, text):
     p = doc.add_paragraph()
-    p.paragraph_format.line_spacing = 1
+    p.paragraph_format.line_spacing = 1.15
+    p.paragraph_format.space_before = Pt(3)
     p.paragraph_format.space_after = Pt(8)
+    p.paragraph_format.keep_together = True
+    p.paragraph_format.widow_control = True
     r = p.add_run("Nota. ")
     set_run_font(r, 9.5, italic=True)
     r2 = p.add_run(text)
@@ -349,12 +383,20 @@ def add_note(doc, text):
 
 def add_caption(doc, kind, number, title):
     p1 = doc.add_paragraph()
-    p1.paragraph_format.line_spacing = 1
+    p1.paragraph_format.line_spacing = 1.15
+    p1.paragraph_format.space_before = Pt(6)
+    p1.paragraph_format.space_after = Pt(0)
     p1.paragraph_format.keep_with_next = True
+    p1.paragraph_format.keep_together = True
+    p1.paragraph_format.widow_control = True
     para_text(p1, f"{kind} {number}", 12, bold=True)
     p2 = doc.add_paragraph()
-    p2.paragraph_format.line_spacing = 1
+    p2.paragraph_format.line_spacing = 1.15
+    p2.paragraph_format.space_before = Pt(0)
+    p2.paragraph_format.space_after = Pt(3)
     p2.paragraph_format.keep_with_next = True
+    p2.paragraph_format.keep_together = True
+    p2.paragraph_format.widow_control = True
     para_text(p2, title, 12, italic=True)
     return p1, p2
 
@@ -364,16 +406,19 @@ def write_cell(cell, text, size=9.5, bold=False, align=WD_ALIGN_PARAGRAPH.LEFT):
     set_cell_margins(cell)
     p = cell.paragraphs[0]
     p.alignment = align
-    p.paragraph_format.line_spacing = 1
+    p.paragraph_format.line_spacing = 1.15
+    p.paragraph_format.space_before = Pt(0)
     p.paragraph_format.space_after = Pt(0)
+    p.paragraph_format.widow_control = True
     for r in list(p.runs):
         r._element.getparent().remove(r._element)
     r = p.add_run(str(text))
     set_run_font(r, size, bold=bold)
 
 
-def keep_table_together(table):
-    for row in table.rows[:-1]:
+def keep_table_together(table, keep_all_rows=True):
+    rows = table.rows if keep_all_rows else [table.rows[-1]]
+    for row in rows:
         for cell in row.cells:
             for paragraph in cell.paragraphs:
                 paragraph.paragraph_format.keep_with_next = True
@@ -401,22 +446,32 @@ def add_apa_table(doc, number, title, columns, rows, widths=None, note=None, fon
             write_cell(row.cells[i], value, size=font_size, align=align)
     set_table_borders(table)
     if keep_together:
-        keep_table_together(table)
+        keep_table_together(table, keep_all_rows=True)
+    elif note:
+        # Evita que la Nota quede huérfana sola en la página siguiente en tablas multipágina
+        keep_table_together(table, keep_all_rows=False)
     if note:
         add_note(doc, note)
     else:
-        doc.add_paragraph().paragraph_format.space_after = Pt(2)
+        sp = doc.add_paragraph()
+        sp.paragraph_format.space_before = Pt(0)
+        sp.paragraph_format.space_after = Pt(2)
+        sp.paragraph_format.line_spacing = 1.15
     return table
 
 
-def add_figure(doc, number, title, path, note, width_cm=15.2, force_page_break=False):
+def add_figure(doc, number, title, path, note, width_cm=14.8, force_page_break=False):
     cap1, cap2 = add_caption(doc, "Figura", number, title)
     if force_page_break:
         cap1.paragraph_format.page_break_before = True
     p = doc.add_paragraph()
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p.paragraph_format.keep_with_next = True
+    p.paragraph_format.keep_together = True
+    p.paragraph_format.widow_control = True
     p.paragraph_format.line_spacing = 1
+    p.paragraph_format.space_before = Pt(2)
+    p.paragraph_format.space_after = Pt(2)
     p.add_run().add_picture(str(path), width=Cm(width_cm))
     add_note(doc, note)
 
@@ -480,7 +535,6 @@ def portada(doc):
     set_table_borders(t)
     line("Santa Cruz de la Sierra, Bolivia", 11, before=18)
     line("Diciembre de 2026", 11)
-    doc.add_page_break()
 
 
 def construir_informe():
@@ -504,7 +558,8 @@ def construir_informe():
 
     # Resumen
     p = doc.add_heading("Resumen", level=1)
-    p.paragraph_format.page_break_before = False
+    p.paragraph_format.page_break_before = True
+    p.paragraph_format.space_before = Pt(0)
     add_body(doc,
         "El presente informe caracteriza el transporte estudiantil hacia la Facultad de Ingeniería en Ciencias de la "
         "Computación y Telecomunicaciones de la Universidad Autónoma Gabriel René Moreno a partir del corte oficial de "
@@ -522,11 +577,12 @@ def construir_informe():
     kw = doc.add_paragraph()
     kw.paragraph_format.line_spacing = 2
     kw.paragraph_format.first_line_indent = Cm(1.27)
+    kw.paragraph_format.widow_control = True
     para_text(kw, "Palabras clave: ", 12, italic=True)
     para_text(kw, "transporte estudiantil, estadística descriptiva, probabilidad condicional, regresión logística, regresión exponencial", 12)
 
     # 1 introducción
-    add_h1(doc, "1. Introducción")
+    add_h1(doc, "1. Introducción", page_break=True)
     add_body(doc,
         "Llegar presencialmente a la universidad exige coordinar tiempo, dinero y disponibilidad de transporte. En el contexto "
         "de la FICCT–UAGRM, estas condiciones inciden en la puntualidad, la satisfacción y la organización cotidiana del estudiantado. "
@@ -577,7 +633,7 @@ def construir_informe():
         ["Tardanza", "Cualitativa binaria, sí/no", "Identificar alguna tardanza en el último mes"],
     ]
     add_apa_table(doc, 1, "Variables recogidas por el cuestionario", ["Variable", "Tipo y unidad", "Propósito analítico"],
-                  rows_vars, widths=[3.8, 4.7, 7.1],
+                  rows_vars, widths=[3.8, 4.7, 6.9],
                   note="La marca temporal es un campo administrativo. El número de anillo no equivale a una distancia en kilómetros.",
                   font_size=8.7, keep_together=True)
 
@@ -587,11 +643,16 @@ def construir_informe():
         "los intervalos numéricos se aproximaron mediante su punto medio; y los valores extremos permanecieron en la base salvo que fueran imposibles "
         "para el dominio de la variable. Ninguna respuesta fue inventada ni reemplazada por suposición.")
     varmap = {"edad": "Edad", "tiempo_min": "Tiempo de ida", "gasto_bs": "Gasto semanal", "dias": "Días", "registro": "Registro"}
+    criterio_tildes = {
+        "Formato numerico o unidad explicita normalizados": "Formato numérico o unidad explícita normalizados",
+        "Punto medio del intervalo; no es una medicion exacta": "Punto medio del intervalo; no es una medición exacta",
+    }
     rows_clean = []
     for _, r in limpieza.iterrows():
         usado = str(r["usado"]).replace(".", ",")
+        motivo = criterio_tildes.get(r["motivo"], r["motivo"])
         rows_clean.append([fmt0(r["id"]), varmap.get(r["variable"], r["variable"]), r["original"], usado,
-                           r["estado"], r["motivo"]])
+                           r["estado"], motivo])
     add_apa_table(doc, 2, "Registro completo de decisiones de limpieza y normalización",
                   ["ID", "Variable", "Respuesta original", "Valor usado", "Estado", "Criterio documentado"],
                   rows_clean, widths=[0.9, 2.1, 2.5, 1.7, 2.0, 6.2],
@@ -668,8 +729,7 @@ def construir_informe():
                   font_size=8.8, keep_together=True)
     add_figure(doc, 2, "Distribución del tiempo habitual de ida",
                GRAFICOS / "histograma_tiempo_min.png",
-               "El histograma agrupa los tiempos individuales. La línea continua indica la media y la línea discontinua la mediana. Elaboración propia con n = 31.",
-               force_page_break=True)
+               "El histograma agrupa los tiempos individuales. La línea continua indica la media y la línea discontinua la mediana. Elaboración propia con n = 31.")
 
     rows_ig = [[r["intervalo"], fmt0(r["fi"]), fmt0(r["Fi"]), fmt(r["porcentaje"]) + " %", fmt(r["porcentaje_acumulado"]) + " %"] for _, r in intervalos_g.iterrows()]
     add_apa_table(doc, 8, "Distribución por intervalos del gasto semanal",
@@ -701,7 +761,7 @@ def construir_informe():
     add_h2(doc, "3.5 Probabilidades empíricas")
     add_body(doc,
         "Se define A como haber reportado al menos una tardanza por transporte en el último mes y B como utilizar micro o bus. Las probabilidades son "
-        "frecuencias relativas empíricas calculadas sobre respuestas completas de ambas variables.")
+        "frecuencias relativas empíricas calculadas sobre respuestas completas de ambas variables.", keep_with_next=True)
     rows_prob = []
     for _, r in probabilidades.iterrows():
         rows_prob.append([r["evento"], f"{fmt0(r['casos_favorables'])} / {fmt0(r['casos_referencia'])}", fmt(r["probabilidad"], 4), fmt(r["porcentaje"]) + " %"])
@@ -835,7 +895,7 @@ def construir_informe():
         "modelos se presentan correctamente como herramientas exploratorias dentro de un informe reproducible.")
 
     # Referencias
-    add_h1(doc, "Referencias")
+    add_h1(doc, "Referencias", page_break=True)
     refs = [
         "American Psychological Association. (s. f.). Student paper setup guide [Guía]. https://apastyle.apa.org/instructional-aids/student-paper-setup-guide.pdf",
         "R Core Team. (s. f.-a). Fitting generalized linear models [Documentación de R]. https://stat.ethz.ch/R-manual/R-devel/library/stats/html/glm.html",
@@ -847,10 +907,11 @@ def construir_informe():
         p.paragraph_format.line_spacing = 2
         p.paragraph_format.left_indent = Cm(1.27)
         p.paragraph_format.first_line_indent = Cm(-1.27)
+        p.paragraph_format.widow_control = True
         para_text(p, ref, 12)
 
     # Anexo
-    add_h1(doc, "Anexo A. Repositorio y reproducibilidad")
+    add_h1(doc, "Anexo A. Repositorio y reproducibilidad", page_break=True)
     add_body(doc,
         "El repositorio oficial contiene el CSV original, el código R/Shiny, las salidas verificadas, los activos institucionales, este script generador y los archivos "
         "finales DOCX/PDF. Para reproducir el análisis estadístico se debe trabajar exclusivamente dentro de entrega_final_n31/ y cargar encuesta_original_31.csv.",
