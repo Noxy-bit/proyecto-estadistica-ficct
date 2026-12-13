@@ -1,0 +1,890 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+Genera el informe final APA 7 listo para empastar (DOCX y PDF) usando únicamente
+las salidas verificadas del corte oficial n = 31.
+
+Dependencias: python-docx, pandas, matplotlib, pillow, qrcode[pil], opencv-python-headless,
+cairosvg y LibreOffice para la exportación a PDF.
+"""
+
+from pathlib import Path
+import math
+import subprocess
+import sys
+
+import cv2
+import pandas as pd
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+from matplotlib.patches import FancyBboxPatch, FancyArrowPatch
+import qrcode
+from qrcode.constants import ERROR_CORRECT_H
+from PIL import Image, ImageDraw
+import cairosvg
+
+from docx import Document
+from docx.shared import Cm, Pt, RGBColor
+from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.enum.table import WD_TABLE_ALIGNMENT, WD_CELL_VERTICAL_ALIGNMENT
+from docx.oxml import OxmlElement
+from docx.oxml.ns import qn
+
+ROOT = Path(__file__).resolve().parents[1]
+FINAL_DIR = ROOT / "informe_final"
+FIG_DIR = FINAL_DIR / "figuras"
+TABLAS = ROOT / "salidas_verificadas" / "tablas"
+GRAFICOS = ROOT / "salidas_verificadas" / "graficos"
+ASSETS = ROOT / "assets"
+DOCX_PATH = FINAL_DIR / "Informe_Final_Transporte_FICCT_MAT202_SC.docx"
+PDF_PATH = FINAL_DIR / "Informe_Final_Transporte_FICCT_MAT202_SC.pdf"
+QR_PATH = ASSETS / "qr_repo_github.png"
+REPO_URL = "https://github.com/Noxy-bit/proyecto-estadistica-ficct"
+FONT = "Times New Roman"
+
+FIG_DIR.mkdir(parents=True, exist_ok=True)
+
+
+def fmt(x, dec=2):
+    if x is None or (isinstance(x, float) and math.isnan(x)):
+        return "—"
+    try:
+        v = float(x)
+    except Exception:
+        return str(x)
+    return f"{v:.{dec}f}".replace(".", ",")
+
+
+def fmt0(x):
+    try:
+        return str(int(float(x)))
+    except Exception:
+        return str(x)
+
+
+def fmt_p(x):
+    v = float(x)
+    if v < 0.001:
+        return f"{v:.2e}".replace("e-0", " × 10⁻").replace("e-", " × 10⁻")
+    return fmt(v, 3)
+
+
+def cargar_csv(nombre, **kwargs):
+    return pd.read_csv(TABLAS / nombre, **kwargs)
+
+
+def generar_flujo_datos():
+    out = FIG_DIR / "flujo_datos.png"
+    fig, ax = plt.subplots(figsize=(6.3, 2.35), dpi=300)
+    ax.set_xlim(0, 10)
+    ax.set_ylim(0, 3)
+    ax.axis("off")
+    pasos = [
+        (0.55, "Google Forms", "recolección de\nrespuestas"),
+        (3.05, "CSV", "respaldo original\nn = 31"),
+        (5.55, "R + stats", "limpieza, tablas\ny modelos"),
+        (8.05, "Shiny", "reproducción e\ninterfaz interactiva"),
+    ]
+    for x, titulo, detalle in pasos:
+        caja = FancyBboxPatch((x, 0.55), 1.55, 1.85,
+                              boxstyle="round,pad=0.08,rounding_size=0.12",
+                              linewidth=1.4, edgecolor="#222222", facecolor="#F3F6F8")
+        ax.add_patch(caja)
+        ax.text(x + 0.775, 1.92, titulo, ha="center", va="center", fontsize=8.7,
+                fontweight="bold", color="#111111")
+        ax.text(x + 0.775, 1.17, detalle, ha="center", va="center", fontsize=7.8,
+                color="#333333", linespacing=1.35)
+    for x in [2.18, 4.68, 7.18]:
+        ax.add_patch(FancyArrowPatch((x, 1.48), (x + 0.72, 1.48), arrowstyle="-|>",
+                                     mutation_scale=14, linewidth=1.3, color="#222222"))
+    ax.text(5, 0.22, "Trazabilidad del corte oficial: cada tabla y figura proviene del CSV verificado.",
+            ha="center", va="center", fontsize=7.3, color="#444444")
+    fig.tight_layout(pad=0.25)
+    fig.savefig(out, dpi=300, bbox_inches="tight", facecolor="white")
+    plt.close(fig)
+    return out
+
+
+def generar_qr():
+    """Genera QR 1000×1000, ECC H, con la marca GitHub centrada, y valida lectura."""
+    qr = qrcode.QRCode(error_correction=ERROR_CORRECT_H, border=4, box_size=20)
+    qr.add_data(REPO_URL)
+    qr.make(fit=True)
+    matrix = qr.get_matrix()
+    modules = len(matrix)
+    box = 20
+    size = modules * box
+    canvas_side = 1000
+    margin = (canvas_side - size) // 2
+    img = Image.new("RGB", (canvas_side, canvas_side), "white")
+    draw = ImageDraw.Draw(img)
+    for r, row in enumerate(matrix):
+        for c, dark in enumerate(row):
+            if dark:
+                x0 = margin + c * box
+                y0 = margin + r * box
+                draw.rectangle((x0, y0, x0 + box - 1, y0 + box - 1), fill="black")
+
+    center = canvas_side // 2
+    circle_r = 108
+    draw.ellipse((center - circle_r, center - circle_r, center + circle_r, center + circle_r),
+                 fill="white", outline="#D0D7DE", width=5)
+
+    github_path = (
+        "M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 "
+        "0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 "
+        "3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 "
+        "1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 "
+        "0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 "
+        "1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 "
+        "2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 "
+        "2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"
+    )
+    svg = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="#24292F" d="{github_path}"/></svg>'
+    logo_tmp = FIG_DIR / "_github_mark.png"
+    cairosvg.svg2png(bytestring=svg.encode("utf-8"), write_to=str(logo_tmp), output_width=150, output_height=150)
+    logo = Image.open(logo_tmp).convert("RGBA")
+    img.paste(logo, (center - 75, center - 75), logo)
+    img.save(QR_PATH, optimize=True)
+    logo_tmp.unlink(missing_ok=True)
+
+    arr = cv2.imread(str(QR_PATH))
+    detector = cv2.QRCodeDetector()
+    value, _, _ = detector.detectAndDecode(arr)
+    if value != REPO_URL:
+        raise RuntimeError(f"El QR no validó correctamente. Decodificado: {value!r}")
+    print(f"QR validado: {value}")
+    return QR_PATH
+
+
+def set_cell_margins(cell, top=60, start=80, bottom=60, end=80):
+    tc = cell._tc
+    tcPr = tc.get_or_add_tcPr()
+    tcMar = tcPr.first_child_found_in("w:tcMar")
+    if tcMar is None:
+        tcMar = OxmlElement("w:tcMar")
+        tcPr.append(tcMar)
+    for m, v in [("top", top), ("start", start), ("bottom", bottom), ("end", end)]:
+        node = tcMar.find(qn("w:" + m))
+        if node is None:
+            node = OxmlElement("w:" + m)
+            tcMar.append(node)
+        node.set(qn("w:w"), str(v))
+        node.set(qn("w:type"), "dxa")
+
+
+def set_repeat_table_header(row):
+    trPr = row._tr.get_or_add_trPr()
+    tblHeader = OxmlElement("w:tblHeader")
+    tblHeader.set(qn("w:val"), "true")
+    trPr.append(tblHeader)
+
+
+def prevent_row_split(row):
+    trPr = row._tr.get_or_add_trPr()
+    cant = OxmlElement("w:cantSplit")
+    trPr.append(cant)
+
+
+def set_table_borders(table):
+    tblPr = table._tbl.tblPr
+    borders = tblPr.first_child_found_in("w:tblBorders")
+    if borders is None:
+        borders = OxmlElement("w:tblBorders")
+        tblPr.append(borders)
+    specs = {
+        "top": ("single", "12", "000000"),
+        "bottom": ("single", "12", "000000"),
+        "insideH": ("single", "4", "BFBFBF"),
+        "left": ("nil", "0", "auto"),
+        "right": ("nil", "0", "auto"),
+        "insideV": ("nil", "0", "auto"),
+    }
+    for edge, (val, sz, color) in specs.items():
+        el = borders.find(qn("w:" + edge))
+        if el is None:
+            el = OxmlElement("w:" + edge)
+            borders.append(el)
+        el.set(qn("w:val"), val)
+        el.set(qn("w:sz"), sz)
+        el.set(qn("w:space"), "0")
+        el.set(qn("w:color"), color)
+
+
+def set_run_font(run, size=12, bold=None, italic=None, font=FONT):
+    run.font.name = font
+    run._element.rPr.rFonts.set(qn("w:eastAsia"), font)
+    run.font.size = Pt(size)
+    if bold is not None:
+        run.bold = bold
+    if italic is not None:
+        run.italic = italic
+
+
+def para_text(paragraph, text, size=12, bold=False, italic=False):
+    run = paragraph.add_run(text)
+    set_run_font(run, size=size, bold=bold, italic=italic)
+    return run
+
+
+def add_page_field(paragraph):
+    run = paragraph.add_run()
+    set_run_font(run, 12)
+    fld_begin = OxmlElement("w:fldChar")
+    fld_begin.set(qn("w:fldCharType"), "begin")
+    instr = OxmlElement("w:instrText")
+    instr.set(qn("xml:space"), "preserve")
+    instr.text = " PAGE "
+    fld_end = OxmlElement("w:fldChar")
+    fld_end.set(qn("w:fldCharType"), "end")
+    run._r.append(fld_begin)
+    run._r.append(instr)
+    run._r.append(fld_end)
+
+
+def configurar_documento():
+    doc = Document()
+    sec = doc.sections[0]
+    sec.page_width = Cm(21.59)
+    sec.page_height = Cm(27.94)
+    sec.top_margin = Cm(2.54)
+    sec.bottom_margin = Cm(2.54)
+    sec.right_margin = Cm(2.54)
+    sec.left_margin = Cm(3.0)
+    sec.header_distance = Cm(1.27)
+    sec.footer_distance = Cm(1.27)
+    sec.different_first_page_header_footer = True
+
+    styles = doc.styles
+    for name in ["Normal", "Heading 1", "Heading 2", "Heading 3", "Title"]:
+        st = styles[name]
+        st.font.name = FONT
+        st.font.size = Pt(12)
+        st._element.rPr.rFonts.set(qn("w:eastAsia"), FONT)
+    normal = styles["Normal"]
+    normal.paragraph_format.line_spacing = 2
+    normal.paragraph_format.space_after = Pt(0)
+    normal.paragraph_format.space_before = Pt(0)
+
+    styles["Heading 1"].font.bold = True
+    styles["Heading 1"].font.size = Pt(12)
+    styles["Heading 1"].font.color.rgb = RGBColor(0, 0, 0)
+    styles["Heading 1"].paragraph_format.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    styles["Heading 1"].paragraph_format.space_before = Pt(0)
+    styles["Heading 1"].paragraph_format.space_after = Pt(12)
+    styles["Heading 1"].paragraph_format.line_spacing = 1
+    styles["Heading 1"].paragraph_format.keep_with_next = True
+
+    styles["Heading 2"].font.bold = True
+    styles["Heading 2"].font.size = Pt(12)
+    styles["Heading 2"].font.color.rgb = RGBColor(0, 0, 0)
+    styles["Heading 2"].paragraph_format.alignment = WD_ALIGN_PARAGRAPH.LEFT
+    styles["Heading 2"].paragraph_format.space_before = Pt(12)
+    styles["Heading 2"].paragraph_format.space_after = Pt(0)
+    styles["Heading 2"].paragraph_format.line_spacing = 1
+    styles["Heading 2"].paragraph_format.keep_with_next = True
+
+    styles["Heading 3"].font.bold = True
+    styles["Heading 3"].font.color.rgb = RGBColor(0, 0, 0)
+    styles["Heading 3"].font.italic = True
+    styles["Heading 3"].font.size = Pt(12)
+    styles["Heading 3"].paragraph_format.space_before = Pt(8)
+    styles["Heading 3"].paragraph_format.space_after = Pt(0)
+    styles["Heading 3"].paragraph_format.line_spacing = 1
+    styles["Heading 3"].paragraph_format.keep_with_next = True
+
+    header = sec.header
+    hp = header.paragraphs[0]
+    hp.alignment = WD_ALIGN_PARAGRAPH.RIGHT
+    add_page_field(hp)
+    return doc
+
+
+def add_body(doc, text, indent=True, align=WD_ALIGN_PARAGRAPH.LEFT):
+    p = doc.add_paragraph()
+    p.alignment = align
+    p.paragraph_format.line_spacing = 2
+    if indent:
+        p.paragraph_format.first_line_indent = Cm(1.27)
+    para_text(p, text, 12)
+    return p
+
+
+def add_h1(doc, text, page_break=True):
+    p = doc.add_heading(text, level=1)
+    p.paragraph_format.page_break_before = page_break
+    return p
+
+
+def add_h2(doc, text):
+    return doc.add_heading(text, level=2)
+
+
+def add_h3(doc, text):
+    return doc.add_heading(text, level=3)
+
+
+def add_equation(doc, text):
+    p = doc.add_paragraph()
+    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    p.paragraph_format.line_spacing = 1.5
+    r = p.add_run(text)
+    set_run_font(r, 12, italic=True, font="Cambria Math")
+    return p
+
+
+def add_note(doc, text):
+    p = doc.add_paragraph()
+    p.paragraph_format.line_spacing = 1
+    p.paragraph_format.space_after = Pt(8)
+    r = p.add_run("Nota. ")
+    set_run_font(r, 9.5, italic=True)
+    r2 = p.add_run(text)
+    set_run_font(r2, 9.5)
+    return p
+
+
+def add_caption(doc, kind, number, title):
+    p1 = doc.add_paragraph()
+    p1.paragraph_format.line_spacing = 1
+    p1.paragraph_format.keep_with_next = True
+    para_text(p1, f"{kind} {number}", 12, bold=True)
+    p2 = doc.add_paragraph()
+    p2.paragraph_format.line_spacing = 1
+    p2.paragraph_format.keep_with_next = True
+    para_text(p2, title, 12, italic=True)
+    return p1, p2
+
+
+def write_cell(cell, text, size=9.5, bold=False, align=WD_ALIGN_PARAGRAPH.LEFT):
+    cell.vertical_alignment = WD_CELL_VERTICAL_ALIGNMENT.CENTER
+    set_cell_margins(cell)
+    p = cell.paragraphs[0]
+    p.alignment = align
+    p.paragraph_format.line_spacing = 1
+    p.paragraph_format.space_after = Pt(0)
+    for r in list(p.runs):
+        r._element.getparent().remove(r._element)
+    r = p.add_run(str(text))
+    set_run_font(r, size, bold=bold)
+
+
+def keep_table_together(table):
+    for row in table.rows[:-1]:
+        for cell in row.cells:
+            for paragraph in cell.paragraphs:
+                paragraph.paragraph_format.keep_with_next = True
+
+
+def add_apa_table(doc, number, title, columns, rows, widths=None, note=None, font_size=9.5, keep_together=False):
+    add_caption(doc, "Tabla", number, title)
+    table = doc.add_table(rows=1, cols=len(columns))
+    table.alignment = WD_TABLE_ALIGNMENT.CENTER
+    table.autofit = False
+    hdr = table.rows[0]
+    set_repeat_table_header(hdr)
+    prevent_row_split(hdr)
+    for i, col in enumerate(columns):
+        if widths:
+            hdr.cells[i].width = Cm(widths[i])
+        write_cell(hdr.cells[i], col, size=font_size, bold=True, align=WD_ALIGN_PARAGRAPH.CENTER)
+    for rowdata in rows:
+        row = table.add_row()
+        prevent_row_split(row)
+        for i, value in enumerate(rowdata):
+            if widths:
+                row.cells[i].width = Cm(widths[i])
+            align = WD_ALIGN_PARAGRAPH.CENTER if len(str(value)) <= 12 else WD_ALIGN_PARAGRAPH.LEFT
+            write_cell(row.cells[i], value, size=font_size, align=align)
+    set_table_borders(table)
+    if keep_together:
+        keep_table_together(table)
+    if note:
+        add_note(doc, note)
+    else:
+        doc.add_paragraph().paragraph_format.space_after = Pt(2)
+    return table
+
+
+def add_figure(doc, number, title, path, note, width_cm=15.2, force_page_break=False):
+    cap1, cap2 = add_caption(doc, "Figura", number, title)
+    if force_page_break:
+        cap1.paragraph_format.page_break_before = True
+    p = doc.add_paragraph()
+    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    p.paragraph_format.keep_with_next = True
+    p.paragraph_format.line_spacing = 1
+    p.add_run().add_picture(str(path), width=Cm(width_cm))
+    add_note(doc, note)
+
+
+def portada(doc):
+    tbl = doc.add_table(rows=1, cols=2)
+    tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
+    tbl.autofit = False
+    for row in tbl.rows:
+        prevent_row_split(row)
+    left, right = tbl.rows[0].cells
+    for c in (left, right):
+        c.vertical_alignment = WD_CELL_VERTICAL_ALIGNMENT.CENTER
+        set_cell_margins(c, 0, 0, 0, 0)
+    p = left.paragraphs[0]
+    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    p.add_run().add_picture(str(ASSETS / "logo_uagrm_2.png"), width=Cm(2.65))
+    p = right.paragraphs[0]
+    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    p.add_run().add_picture(str(ASSETS / "logo_ficct_blanco.png"), width=Cm(2.05))
+
+    def line(text, size=12, bold=False, before=0, after=0, italic=False):
+        p = doc.add_paragraph()
+        p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        p.paragraph_format.line_spacing = 1
+        p.paragraph_format.space_before = Pt(before)
+        p.paragraph_format.space_after = Pt(after)
+        para_text(p, text, size, bold=bold, italic=italic)
+        return p
+
+    line("UNIVERSIDAD AUTÓNOMA GABRIEL RENÉ MORENO", 12, True, before=12)
+    line("FACULTAD DE INGENIERÍA EN CIENCIAS DE LA COMPUTACIÓN Y TELECOMUNICACIONES", 11, True)
+    line("PROBABILIDAD Y ESTADÍSTICA I — MAT 202", 12, True, before=14)
+    line("GRUPO SC", 12, True)
+    line("Transporte estudiantil en la FICCT–UAGRM", 17, True, before=24)
+    line("Análisis descriptivo, probabilidades y dos modelos de regresión no lineal", 13, italic=True)
+    line("Informe final — corte oficial n = 31", 11, italic=True, before=8)
+    line("Docente", 11, True, before=20)
+    line("Ing. Diego Antequera Virhuez", 12)
+    line("Integrantes", 11, True, before=16)
+
+    datos = [
+        ("Saul Pedrazas Yepez", "226017885"),
+        ("Oscar Alejandro Nava Orihuela", "226037215"),
+        ("Matías Cesar Montaño Salamanca", "226037150"),
+        ("Fabricio Lupati Azurduy", "226111652"),
+    ]
+    t = doc.add_table(rows=1, cols=2)
+    t.alignment = WD_TABLE_ALIGNMENT.CENTER
+    t.autofit = False
+    for i, h in enumerate(["Nombre completo", "Registro"]):
+        t.rows[0].cells[i].width = Cm(9.0 if i == 0 else 4.2)
+        write_cell(t.rows[0].cells[i], h, size=10.5, bold=True, align=WD_ALIGN_PARAGRAPH.CENTER)
+    for nombre, reg in datos:
+        row = t.add_row()
+        prevent_row_split(row)
+        row.cells[0].width = Cm(9.0)
+        row.cells[1].width = Cm(4.2)
+        write_cell(row.cells[0], nombre, size=10.5)
+        write_cell(row.cells[1], reg, size=10.5, align=WD_ALIGN_PARAGRAPH.CENTER)
+    set_table_borders(t)
+    line("Santa Cruz de la Sierra, Bolivia", 11, before=18)
+    line("Diciembre de 2026", 11)
+    doc.add_page_break()
+
+
+def construir_informe():
+    flujo = generar_flujo_datos()
+    qr = generar_qr()
+
+    datos = cargar_csv("01_datos_preparados.csv")
+    limpieza = cargar_csv("02_registro_limpieza.csv", dtype=str).fillna("")
+    medidas = cargar_csv("04_medidas_estadisticas.csv")
+    probabilidades = cargar_csv("07_probabilidades.csv")
+    intervalos_t = cargar_csv("intervalos_tiempo_min.csv")
+    intervalos_g = cargar_csv("intervalos_gasto_bs.csv")
+    fgen = cargar_csv("frecuencias_genero.csv")
+    focu = cargar_csv("frecuencias_ocupacion.csv")
+    ftrans = cargar_csv("frecuencias_transporte.csv")
+    logcoef = cargar_csv("regresion_logistica_coeficientes.csv")
+    expcoef = cargar_csv("regresion_exponencial_coeficientes.csv")
+
+    doc = configurar_documento()
+    portada(doc)
+
+    # Resumen
+    p = doc.add_heading("Resumen", level=1)
+    p.paragraph_format.page_break_before = False
+    add_body(doc,
+        "El presente informe caracteriza el transporte estudiantil hacia la Facultad de Ingeniería en Ciencias de la "
+        "Computación y Telecomunicaciones de la Universidad Autónoma Gabriel René Moreno a partir del corte oficial de "
+        "31 respuestas recogidas mediante Google Forms. El estudio observacional y transversal describe el tiempo habitual "
+        "de ida, el gasto semanal de ida y vuelta, el medio de transporte, la satisfacción, la percepción de tráfico y el "
+        "reporte de tardanzas durante el último mes. La preparación documentó conversiones explícitas de unidades y puntos "
+        "medios de intervalos, sin inventar respuestas ni eliminar valores extremos por criterio visual. El tiempo medio fue "
+        "43,15 minutos y la mediana 45 minutos; el gasto semanal medio fue Bs 18,16 y la mediana Bs 10. Veintidós de 31 "
+        "participantes reportaron al menos una tardanza (70,97 %). Se calcularon probabilidades empíricas, incluida una "
+        "probabilidad condicional y una comprobación mediante el teorema de Bayes. Además, se ajustaron dos modelos "
+        "exploratorios: una regresión logística binaria para el reporte de tardanza y una regresión exponencial con error "
+        "multiplicativo para el gasto positivo. Los resultados describen únicamente esta muestra voluntaria y no sustentan "
+        "inferencias causales ni pronósticos individuales validados.",
+        indent=False)
+    kw = doc.add_paragraph()
+    kw.paragraph_format.line_spacing = 2
+    kw.paragraph_format.first_line_indent = Cm(1.27)
+    para_text(kw, "Palabras clave: ", 12, italic=True)
+    para_text(kw, "transporte estudiantil, estadística descriptiva, probabilidad condicional, regresión logística, regresión exponencial", 12)
+
+    # 1 introducción
+    add_h1(doc, "1. Introducción")
+    add_body(doc,
+        "Llegar presencialmente a la universidad exige coordinar tiempo, dinero y disponibilidad de transporte. En el contexto "
+        "de la FICCT–UAGRM, estas condiciones inciden en la puntualidad, la satisfacción y la organización cotidiana del estudiantado. "
+        "El presente proyecto aplica herramientas de Probabilidad y Estadística I al análisis reproducible de una encuesta sobre traslado.")
+    add_h2(doc, "1.1 Pregunta de investigación")
+    add_body(doc,
+        "¿Cómo se caracteriza el traslado a la universidad de los estudiantes encuestados de la FICCT y qué relaciones exploratorias "
+        "aparecen entre tiempo, gasto y tardanza?", indent=False)
+    add_h2(doc, "1.2 Objetivos")
+    add_body(doc,
+        "El objetivo general fue describir las condiciones de transporte de los participantes y aplicar herramientas estadísticas mediante "
+        "un análisis reproducible en R. Los objetivos específicos fueron caracterizar a los participantes y sus medios de transporte; resumir "
+        "tiempo y gasto mediante medidas de tendencia central, posición y dispersión; construir tablas y gráficos; estimar proporciones y "
+        "probabilidades condicionales; explorar dos modelos de regresión; e interpretar hallazgos y limitaciones con rigor metodológico.")
+    add_h2(doc, "1.3 Alcance")
+    add_body(doc,
+        "El diseño permite estudiar asociaciones dentro de las 31 respuestas verificadas. No establece causalidad ni representa automáticamente "
+        "a todos los estudiantes de la facultad, porque la participación fue voluntaria y no probabilística. Todas las cifras del informe "
+        "corresponden al corte oficial n = 31 conservado en el repositorio.")
+
+    # 2 Método
+    add_h1(doc, "2. Método")
+    add_h2(doc, "2.1 Diseño, población y unidad de análisis")
+    add_body(doc,
+        "El diseño fue observacional, transversal y de alcance descriptivo-exploratorio. La unidad de análisis fue una respuesta individual "
+        "al cuestionario. La población objetivo fueron estudiantes de la FICCT que asisten presencialmente. No se dispuso de marco muestral "
+        "ni de una tasa de respuesta verificable, por lo que la selección fue no probabilística.")
+    add_h2(doc, "2.2 Procedencia y trazabilidad de los datos")
+    add_body(doc,
+        "Google Forms recogió las respuestas y la exportación CSV conservó la tabla original. El archivo oficial del análisis es "
+        "entrega_final_n31/datos/encuesta_original_31.csv. El programa R documenta normalizaciones, aproximaciones y observaciones que "
+        "requieren cautela, y exporta las tablas verificadas utilizadas en este informe. La Figura 1 resume el flujo de datos.")
+    add_figure(doc, 1, "Flujo de datos y reproducibilidad del análisis", flujo,
+               "Elaboración propia. El flujo no altera el CSV original; cada transformación queda registrada en las salidas verificadas.")
+
+    add_h2(doc, "2.3 Variables del cuestionario")
+    rows_vars = [
+        ["Género", "Cualitativa nominal", "Describir la composición de la muestra"],
+        ["Edad", "Cuantitativa, años cumplidos", "Caracterizar las edades"],
+        ["Anillo de residencia", "Categoría territorial", "Describir la ubicación declarada"],
+        ["Ocupación", "Cualitativa nominal", "Distinguir estudio y trabajo"],
+        ["Transporte principal", "Cualitativa nominal", "Identificar los medios más usados"],
+        ["Días de asistencia", "Cuantitativa discreta, días/semana", "Contextualizar el gasto semanal"],
+        ["Tiempo de ida", "Cuantitativa, minutos", "Medir la duración habitual del viaje"],
+        ["Gasto semanal", "Cuantitativa, bolivianos", "Medir el gasto de ida y vuelta"],
+        ["Satisfacción", "Cualitativa ordinal, niveles 1–5", "Describir la valoración del transporte"],
+        ["Tráfico percibido", "Cualitativa ordinal", "Describir la intensidad declarada"],
+        ["Tardanza", "Cualitativa binaria, sí/no", "Identificar alguna tardanza en el último mes"],
+    ]
+    add_apa_table(doc, 1, "Variables recogidas por el cuestionario", ["Variable", "Tipo y unidad", "Propósito analítico"],
+                  rows_vars, widths=[3.8, 4.7, 7.1],
+                  note="La marca temporal es un campo administrativo. El número de anillo no equivale a una distancia en kilómetros.",
+                  font_size=8.7, keep_together=True)
+
+    add_h2(doc, "2.4 Revisión y preparación de respuestas")
+    add_body(doc,
+        "El análisis conservó las respuestas originales y registró cada transformación. Las expresiones con unidades explícitas se normalizaron; "
+        "los intervalos numéricos se aproximaron mediante su punto medio; y los valores extremos permanecieron en la base salvo que fueran imposibles "
+        "para el dominio de la variable. Ninguna respuesta fue inventada ni reemplazada por suposición.")
+    varmap = {"edad": "Edad", "tiempo_min": "Tiempo de ida", "gasto_bs": "Gasto semanal", "dias": "Días", "registro": "Registro"}
+    rows_clean = []
+    for _, r in limpieza.iterrows():
+        usado = str(r["usado"]).replace(".", ",")
+        rows_clean.append([fmt0(r["id"]), varmap.get(r["variable"], r["variable"]), r["original"], usado,
+                           r["estado"], r["motivo"]])
+    add_apa_table(doc, 2, "Registro completo de decisiones de limpieza y normalización",
+                  ["ID", "Variable", "Respuesta original", "Valor usado", "Estado", "Criterio documentado"],
+                  rows_clean, widths=[0.9, 2.1, 2.5, 1.7, 2.0, 6.2],
+                  note="Los puntos medios se calcularon como (límite inferior + límite superior) / 2. En particular, ID 25 gasto_bs: 10-15bs → Bs 12,5. Los IDs 2 y 16 conservaron sus tiempos declarados de 2 y 1 minutos porque no existe evidencia suficiente para reasignar la unidad.",
+                  font_size=7.8)
+
+    add_h2(doc, "2.5 Criterios estadísticos")
+    rows_stat = [
+        ["Media", "Suma de valores válidos / número de valores válidos"],
+        ["Mediana", "Valor central de los datos ordenados"],
+        ["Moda", "Valor con mayor frecuencia"],
+        ["Varianza muestral", "Σ(xᵢ − x̄)² / (n − 1)"],
+        ["Desviación estándar", "Raíz cuadrada de la varianza muestral"],
+        ["Coeficiente de variación", "100 × desviación estándar / media"],
+        ["Q1, Q3 y D9", "Cuantiles 25, 75 y 90 con el algoritmo tipo 7 de R"],
+        ["RIC", "Q3 − Q1"],
+        ["Asimetría de Pearson", "3 × (media − mediana) / desviación estándar"],
+    ]
+    add_apa_table(doc, 3, "Medidas estadísticas utilizadas", ["Medida", "Cálculo o significado"], rows_stat,
+                  widths=[5.1, 10.1],
+                  note="Las medidas se calcularon con observaciones individuales, no con marcas de clase. Los cuantiles emplean el método tipo 7 de R (R Core Team, s. f.-c).",
+                  font_size=8.8, keep_together=True)
+
+    # 3 resultados
+    add_h1(doc, "3. Resultados")
+    add_h2(doc, "3.1 Caracterización de la muestra")
+    rows_profile = []
+    for etiqueta, df in [("Género", fgen), ("Ocupación", focu), ("Transporte principal", ftrans)]:
+        for _, r in df.iterrows():
+            rows_profile.append([etiqueta, r["categoria"], fmt0(r["fi"]), fmt(r["porcentaje"], 2) + " %"])
+    add_apa_table(doc, 4, "Distribución de género, ocupación y transporte principal",
+                  ["Variable", "Categoría", "fi", "Porcentaje"], rows_profile,
+                  widths=[3.6, 7.0, 1.5, 2.7],
+                  note="n = 31 respuestas válidas en cada variable; no hubo valores faltantes.",
+                  font_size=8.6, keep_together=True)
+    add_body(doc,
+        "La muestra estuvo compuesta principalmente por estudiantes de género masculino (80,65 %) y por personas que declararon ser solo estudiantes "
+        "(70,97 %). El micro o bus concentró 28 de 31 respuestas (90,32 %); trufi, moto propia y otro medio tuvieron una respuesta cada uno, por lo que "
+        "no permiten comparaciones estables entre medios.")
+
+    add_h2(doc, "3.2 Tiempo de ida y gasto semanal")
+    rows_center = []
+    rows_disp = []
+    labels = {"edad": "Edad (años)", "dias": "Asistencia (días)", "tiempo_min": "Tiempo (min)", "gasto_bs": "Gasto (Bs)"}
+    for _, r in medidas.iterrows():
+        rows_center.append([labels[r["variable"]], fmt0(r["n_validos"]), fmt(r["media"]), fmt(r["mediana"]), str(r["moda"]), fmt(r["minimo"]), fmt(r["maximo"])])
+        rows_disp.append([labels[r["variable"]], fmt(r["desviacion"]), fmt(r["CV_porcentaje"]) + " %", fmt(r["Q1"]), fmt(r["Q3"]), fmt(r["RIC"]), fmt(r["asimetria_Pearson"])])
+    add_apa_table(doc, 5, "Tendencia central y valores extremos de variables cuantitativas",
+                  ["Variable", "n", "Media", "Mediana", "Moda", "Mín.", "Máx."], rows_center,
+                  widths=[4.0, 1.1, 2.0, 2.0, 1.8, 1.8, 1.8],
+                  note="El tiempo corresponde al trayecto habitual de ida; el gasto corresponde a una semana de ida y vuelta.",
+                  font_size=8.4, keep_together=True)
+    add_apa_table(doc, 6, "Dispersión, posición y asimetría de variables cuantitativas",
+                  ["Variable", "DE", "CV", "Q1", "Q3", "RIC", "Pearson"], rows_disp,
+                  widths=[4.0, 1.8, 1.9, 1.7, 1.7, 1.7, 2.1],
+                  note="DE = desviación estándar muestral; CV = coeficiente de variación; RIC = rango intercuartílico; Pearson = asimetría de Pearson.",
+                  font_size=8.3, keep_together=True)
+    add_body(doc,
+        "El tiempo medio de ida fue 43,15 minutos y la mediana 45 minutos. La desviación estándar de 30,66 minutos evidencia dispersión considerable. "
+        "El gasto semanal medio fue Bs 18,16, superior a la mediana de Bs 10, lo que indica influencia de gastos altos sobre el promedio. Su coeficiente "
+        "de variación fue 103,37 %, el mayor entre las variables analizadas.")
+    sens = datos.loc[~datos["id"].isin([2, 16]), "tiempo_min"].mean()
+    add_body(doc,
+        f"Como comprobación de sensibilidad, al omitir únicamente los tiempos de 1 y 2 minutos la media cambia de 43,15 a {fmt(sens)} minutos sobre 29 "
+        "respuestas, mientras la mediana permanece en 45. La diferencia confirma que esas observaciones influyen en el promedio; por ello se conservan "
+        "con una advertencia metodológica explícita.")
+
+    add_h2(doc, "3.3 Distribución del tiempo y del gasto")
+    rows_it = [[r["intervalo"], fmt0(r["fi"]), fmt0(r["Fi"]), fmt(r["porcentaje"]) + " %", fmt(r["porcentaje_acumulado"]) + " %"] for _, r in intervalos_t.iterrows()]
+    add_apa_table(doc, 7, "Distribución por intervalos del tiempo de ida",
+                  ["Minutos", "fi", "Fi", "Porcentaje", "% acumulado"], rows_it,
+                  widths=[3.2, 1.6, 1.6, 3.0, 3.4],
+                  note="Se aplicó la regla de Sturges, con seis clases y amplitud redondeada de 20 minutos. Los intervalos son cerrados a la izquierda y abiertos a la derecha, salvo el último.",
+                  font_size=8.8, keep_together=True)
+    add_figure(doc, 2, "Distribución del tiempo habitual de ida",
+               GRAFICOS / "histograma_tiempo_min.png",
+               "El histograma agrupa los tiempos individuales. La línea continua indica la media y la línea discontinua la mediana. Elaboración propia con n = 31.",
+               force_page_break=True)
+
+    rows_ig = [[r["intervalo"], fmt0(r["fi"]), fmt0(r["Fi"]), fmt(r["porcentaje"]) + " %", fmt(r["porcentaje_acumulado"]) + " %"] for _, r in intervalos_g.iterrows()]
+    add_apa_table(doc, 8, "Distribución por intervalos del gasto semanal",
+                  ["Bolivianos", "fi", "Fi", "Porcentaje", "% acumulado"], rows_ig,
+                  widths=[3.2, 1.6, 1.6, 3.0, 3.4],
+                  note="El intervalo [0,13) concentra 18 de 31 respuestas. Las medidas principales se calcularon con datos individuales, no con marcas de clase.",
+                  font_size=8.8, keep_together=True)
+    add_figure(doc, 3, "Distribución del gasto semanal en transporte",
+               GRAFICOS / "histograma_gasto_bs.png",
+               "El histograma usa intervalos construidos con la regla de Sturges. Elaboración propia con n = 31.")
+    add_figure(doc, 4, "Diagrama de caja del gasto semanal en transporte",
+               GRAFICOS / "cajas_gasto_bs.png",
+               "Los puntos fuera de los bigotes son observaciones extremas potenciales, no errores por definición. Elaboración propia con n = 31.")
+
+    add_h2(doc, "3.4 Transporte, tardanza, satisfacción y tráfico")
+    add_figure(doc, 5, "Transporte principal y reporte de tardanza",
+               GRAFICOS / "transporte_y_tardanza.png",
+               "Las barras representan respuestas sí/no a haber llegado tarde al menos una vez durante el último mes. Elaboración propia con n = 31.")
+    add_figure(doc, 6, "Distribución de la satisfacción con el transporte",
+               GRAFICOS / "barras_satisfaccion.png",
+               "En el formulario, el nivel 3 corresponde a “Poco satisfecho”; no es una categoría neutral. Elaboración propia con n = 31.")
+    add_figure(doc, 7, "Percepción del tráfico vehicular en la ruta habitual",
+               GRAFICOS / "barras_trafico.png",
+               "La percepción de tráfico es autorreportada y no constituye una medición directa del tránsito. Elaboración propia con n = 31.")
+    add_body(doc,
+        "Veinticinco de 31 participantes (80,65 %) seleccionaron alguno de los tres niveles de menor satisfacción. El tráfico fue declarado alto o muy alto "
+        "por 14 participantes (45,16 %). Estos resultados describen percepciones de quienes respondieron y deben interpretarse junto con el predominio del micro o bus.")
+
+    add_h2(doc, "3.5 Probabilidades empíricas")
+    add_body(doc,
+        "Se define A como haber reportado al menos una tardanza por transporte en el último mes y B como utilizar micro o bus. Las probabilidades son "
+        "frecuencias relativas empíricas calculadas sobre respuestas completas de ambas variables.")
+    rows_prob = []
+    for _, r in probabilidades.iterrows():
+        rows_prob.append([r["evento"], f"{fmt0(r['casos_favorables'])} / {fmt0(r['casos_referencia'])}", fmt(r["probabilidad"], 4), fmt(r["porcentaje"]) + " %"])
+    add_apa_table(doc, 9, "Probabilidades observadas para tardanza y uso de micro o bus",
+                  ["Evento", "Operación", "Probabilidad", "Porcentaje"], rows_prob,
+                  widths=[5.4, 3.0, 3.0, 3.2],
+                  note="A = reportar tardanza; B = usar micro o bus. Las probabilidades condicionales cambian el grupo de referencia.",
+                  font_size=8.8, keep_together=True)
+    add_equation(doc, "P(A ∪ B) = P(A) + P(B) − P(A ∩ B) = (22 + 28 − 21) / 31 = 29 / 31")
+    add_equation(doc, "P(A | B) = P(A ∩ B) / P(B) = (21/31) / (28/31) = 21/28 = 0,7500")
+    add_equation(doc, "P(A | B) = P(B | A) × P(A) / P(B) = (21/22) × (22/31) / (28/31) = 0,7500")
+    add_body(doc,
+        "La probabilidad de tardanza dado el uso de micro o bus fue 75,00 % porque el denominador se restringió a las 28 personas que usan ese medio. "
+        "Este resultado no significa que el 75 % de toda la facultad llegue tarde ni demuestra que el transporte cause la tardanza.")
+
+    # Logística
+    add_h1(doc, "4. Regresión logística binaria")
+    add_h2(doc, "4.1 Definición y propósito")
+    add_body(doc,
+        "La regresión logística relaciona una variable de resultado binaria con uno o más predictores y estima probabilidades entre cero y uno. "
+        "Su función de enlace logit transforma la probabilidad en logaritmo de las odds, de modo que el modelo puede expresarse como una combinación lineal.")
+    add_equation(doc, "logit(p) = ln[p/(1 − p)] = β₀ + β₁X")
+    add_equation(doc, "p = 1 / [1 + exp(−(β₀ + β₁X))]")
+    add_h2(doc, "4.2 Ámbito de aplicación")
+    add_body(doc,
+        "Se utiliza cuando el resultado tiene dos categorías, por ejemplo aprobar o no aprobar, abandonar o continuar, o reportar o no una tardanza. "
+        "Requiere observar ambos resultados, evaluar la adecuación del modelo y evitar interpretar una curva ajustada como evidencia automática de capacidad predictiva.")
+    add_h2(doc, "4.3 Ejemplo aplicado con variables Y y X")
+    add_body(doc,
+        "En esta encuesta, Y = 1 indica que el estudiante reportó alguna tardanza por transporte durante el último mes y Y = 0 indica que no la reportó. "
+        "X es el tiempo habitual de ida dividido entre diez, de modo que X = 4,5 representa 45 minutos. Se utilizaron 31 casos: 22 respuestas sí y 9 respuestas no.")
+    add_h2(doc, "4.4 Interpretación de resultados")
+    rows_log = []
+    for _, r in logcoef.iterrows():
+        term = "Intercepto" if r["termino"] == "(Intercept)" else "tiempo10"
+        rows_log.append([term, fmt(r["Estimate"], 4), fmt(r["Std. Error"], 4), fmt(r["z value"], 3), fmt_p(r["Pr(>|z|)"]), fmt(r["razon_odds"], 4)])
+    add_apa_table(doc, 10, "Coeficientes de la regresión logística binaria",
+                  ["Término", "Estimación", "EE", "z", "p", "Razón de odds"], rows_log,
+                  widths=[3.0, 2.4, 2.0, 1.6, 2.2, 3.3],
+                  note="Modelo estimado con stats::glm y familia binomial con enlace logit. Los p-valores son aproximaciones del modelo y no corrigen el sesgo de selección voluntaria.",
+                  font_size=8.5, keep_together=True)
+    add_equation(doc, "logit(p̂) = 0,7649 + 0,0303X")
+    add_body(doc,
+        "Por cada diez minutos adicionales, las odds ajustadas de reportar tardanza se multiplican por 1,0308, equivalente a un aumento aproximado de 3,08 % "
+        "en odds. Este valor no equivale a 3,08 puntos porcentuales de probabilidad. En el tiempo mediano de 45 minutos, la probabilidad ajustada fue 71,12 %. "
+        "La pendiente tuvo p = 0,821, por lo que el ajuste ofrece poca evidencia de asociación bajo sus supuestos.")
+    add_figure(doc, 8, "Probabilidad ajustada de reportar tardanza según tiempo de ida",
+               GRAFICOS / "regresion_logistica.png",
+               "Los puntos representan observaciones binarias 0/1 y la curva representa probabilidades estimadas. El modelo es exploratorio y no está validado fuera de la muestra.")
+    add_body(doc,
+        "La curva es casi horizontal: en este corte, el tiempo habitual por sí solo diferencia poco entre quienes reportaron y quienes no reportaron tardanza. "
+        "El modelo no controla hora de salida, horario de clase, distancia ni variabilidad diaria del servicio. Por tanto, debe presentarse como exploratorio.")
+
+    # Exponencial
+    add_h1(doc, "5. Regresión exponencial con error multiplicativo")
+    add_h2(doc, "5.1 Definición y propósito")
+    add_body(doc,
+        "La regresión exponencial describe una respuesta positiva cuyo nivel cambia de manera proporcional respecto de un predictor. En este proyecto se estimó "
+        "una forma lineal sobre el logaritmo del gasto y luego se retransformó al nivel original.")
+    add_equation(doc, "log(Y) = a + bX + ε")
+    add_equation(doc, "ŷgeométrica = exp(a + bX)")
+    add_equation(doc, "ŷmedia = S × exp(a + bX),  S = n⁻¹ Σ exp(eᵢ)")
+    add_h2(doc, "5.2 Ámbito de aplicación")
+    add_body(doc,
+        "Puede utilizarse para crecimiento o decrecimiento proporcional en respuestas positivas. La forma exponencial debe contrastarse con los datos mediante "
+        "dispersión y residuos; no debe asumirse que todo gasto o tiempo sigue ese patrón. La media aritmética requiere una corrección de retransformación, "
+        "como el factor de smearing de Duan.")
+    add_h2(doc, "5.3 Ejemplo aplicado con variables Y y X")
+    add_body(doc,
+        "Y es el gasto semanal de transporte de ida y vuelta en bolivianos y X es el tiempo habitual de ida dividido entre diez. Se incluyeron 30 pares con "
+        "gasto positivo. Una respuesta de gasto cero se conservó en la descriptiva, pero quedó fuera del ajuste porque log(0) no está definido.")
+    add_h2(doc, "5.4 Interpretación de resultados")
+    rows_exp = []
+    for _, r in expcoef.iterrows():
+        term = "Intercepto" if r["termino"] == "(Intercept)" else "tiempo10"
+        rows_exp.append([term, fmt(r["Estimate"], 4), fmt(r["Std. Error"], 4), fmt(r["t value"], 3), fmt_p(r["Pr(>|t|)"])])
+    add_apa_table(doc, 11, "Coeficientes de la regresión exponencial en escala logarítmica",
+                  ["Término", "Estimación", "EE", "t", "p"], rows_exp,
+                  widths=[3.4, 3.0, 2.5, 2.2, 3.5],
+                  note="Modelo estimado con stats::lm(log(gasto_bs) ~ tiempo10). R² en escala logarítmica = 0,1707; R² ajustado = 0,1411; factor de smearing = 1,4428.",
+                  font_size=8.5, keep_together=True)
+    add_equation(doc, "log(gasto semanal) = 1,9050 + 0,1329X")
+    add_body(doc,
+        "Por cada diez minutos adicionales, la media geométrica condicional del gasto se multiplica por exp(0,1329) = 1,1422, equivalente a un cambio estimado "
+        "de 14,22 %. Para 40 minutos, la curva geométrica es aproximadamente Bs 11,44; multiplicada por el factor de smearing, la media corregida es aproximadamente "
+        "Bs 16,50. La pendiente tuvo p = 0,0232 bajo los supuestos del modelo, pero el R² logarítmico de 0,1707 indica capacidad explicativa limitada.")
+    add_figure(doc, 9, "Relación exploratoria entre tiempo de ida y gasto semanal",
+               GRAFICOS / "regresion_exponencial.png",
+               "La curva geométrica y la media corregida por smearing responden a interpretaciones distintas de la retransformación. Los valores extremos se mantuvieron en el ajuste.")
+    add_figure(doc, 10, "Diagnóstico de residuos del modelo exponencial",
+               GRAFICOS / "diagnostico_exponencial.png",
+               "Patrones sistemáticos o variación desigual cuestionan la forma exponencial. Elaboración propia con 30 observaciones de gasto positivo.")
+    add_body(doc,
+        "El modelo es lineal en la escala transformada y exponencial en la escala original. No prueba causalidad, no incluye días de asistencia ni medio de transporte "
+        "como covariables, y puede verse influido por observaciones extremas. Por ello su uso correcto es descriptivo y exploratorio.")
+
+    # Discusión y conclusiones
+    add_h1(doc, "6. Discusión")
+    add_body(doc,
+        "En las 31 respuestas verificadas predominó el uso de micro o bus. La mediana de 45 minutos de ida muestra una dedicación apreciable al traslado dentro "
+        "de esta muestra. El gasto semanal presentó una media mayor que su mediana y una dispersión relativa muy alta, por lo que ambas medidas deben presentarse "
+        "conjuntamente para evitar interpretaciones simplistas.")
+    add_body(doc,
+        "El 70,97 % reportó al menos una tardanza por transporte en el último mes. Este indicador mide presencia del evento, no su frecuencia mensual ni sus causas. "
+        "Además, el 80,65 % seleccionó alguno de los tres niveles de menor satisfacción del formulario. En conjunto, los resultados sugieren una experiencia de traslado "
+        "con fricciones relevantes para quienes respondieron.")
+    add_body(doc,
+        "La regresión logística mostró una relación muy débil entre tiempo habitual y reporte de tardanza. La regresión exponencial mostró una asociación positiva "
+        "entre tiempo y gasto en escala logarítmica, aunque con explicación limitada y sin validación externa. Ninguno de los modelos debe utilizarse para pronosticar "
+        "casos individuales fuera de la muestra.")
+
+    add_h1(doc, "7. Limitaciones")
+    add_body(doc,
+        "La muestra fue pequeña, voluntaria y no probabilística. Las categorías distintas de micro o bus tuvieron muy pocas observaciones. Las respuestas fueron "
+        "autorreportadas y pueden contener diferencias de interpretación. Persiste incertidumbre sobre si los tiempos de 1 y 2 minutos expresaban la unidad que el "
+        "encuestado tenía en mente; por transparencia se conservaron como minutos y se documentó su efecto en la media.")
+    add_body(doc,
+        "El cuestionario no registró distancia en kilómetros, horario de salida, horario de clase, número de tardanzas ni variación entre días. La marca temporal de envío "
+        "no convierte el estudio en una serie temporal. Futuras versiones deberían ampliar la muestra, verificar respuestas extremas y considerar covariables contextuales.")
+
+    add_h1(doc, "8. Conclusiones")
+    add_body(doc,
+        "El corte oficial n = 31 permitió construir una cadena reproducible de análisis desde el CSV original hasta tablas, gráficos, probabilidades y dos regresiones. "
+        "La mediana del tiempo de ida fue 45 minutos y la mediana del gasto semanal fue Bs 10; el contraste entre media y mediana del gasto evidenció dispersión y valores altos.")
+    add_body(doc,
+        "En esta muestra, 22 de 31 participantes reportaron al menos una tardanza por transporte durante el último mes. Entre quienes usaban micro o bus, 21 de 28 reportaron "
+        "tardanza. Estos resultados son descriptivos y no implican causalidad.")
+    add_body(doc,
+        "La regresión logística cumplió el objetivo de modelar un resultado binario, pero no encontró evidencia suficiente de asociación entre tiempo y tardanza. La regresión "
+        "exponencial permitió interpretar un cambio proporcional del gasto por cada diez minutos adicionales, con explicación limitada y necesidad de revisar residuos. Ambos "
+        "modelos se presentan correctamente como herramientas exploratorias dentro de un informe reproducible.")
+
+    # Referencias
+    add_h1(doc, "Referencias")
+    refs = [
+        "American Psychological Association. (s. f.). Student paper setup guide [Guía]. https://apastyle.apa.org/instructional-aids/student-paper-setup-guide.pdf",
+        "R Core Team. (s. f.-a). Fitting generalized linear models [Documentación de R]. https://stat.ethz.ch/R-manual/R-devel/library/stats/html/glm.html",
+        "R Core Team. (s. f.-b). Fitting linear models [Documentación de R]. https://stat.ethz.ch/R-manual/R-devel/library/stats/html/lm.html",
+        "R Core Team. (s. f.-c). Sample quantiles [Documentación de R]. https://stat.ethz.ch/R-manual/R-devel/library/stats/html/quantile.html",
+    ]
+    for ref in refs:
+        p = doc.add_paragraph()
+        p.paragraph_format.line_spacing = 2
+        p.paragraph_format.left_indent = Cm(1.27)
+        p.paragraph_format.first_line_indent = Cm(-1.27)
+        para_text(p, ref, 12)
+
+    # Anexo
+    add_h1(doc, "Anexo A. Repositorio y reproducibilidad")
+    add_body(doc,
+        "El repositorio oficial contiene el CSV original, el código R/Shiny, las salidas verificadas, los activos institucionales, este script generador y los archivos "
+        "finales DOCX/PDF. Para reproducir el análisis estadístico se debe trabajar exclusivamente dentro de entrega_final_n31/ y cargar encuesta_original_31.csv.",
+        indent=False)
+    add_body(doc,
+        "El siguiente código QR apunta al repositorio oficial. Fue generado con corrección de errores nivel H y validado automáticamente mediante decodificación antes de insertarse.",
+        indent=False)
+    add_caption(doc, "Figura", "A1", "Código QR del repositorio oficial del proyecto")
+    p = doc.add_paragraph()
+    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    p.paragraph_format.keep_with_next = True
+    p.add_run().add_picture(str(qr), width=Cm(6.2))
+    add_note(doc, REPO_URL + ". El QR incluye la marca de GitHub en el centro y conserva capacidad de lectura impresa.")
+    add_body(doc,
+        "Archivos principales: datos/encuesta_original_31.csv; r_shiny/proyecto_shiny.R; salidas_verificadas/tablas/; salidas_verificadas/graficos/; "
+        "informe_final/generar_informe_empastado.py. Las salidas verificadas constituyen la única fuente numérica del presente informe.",
+        indent=False)
+
+    doc.core_properties.title = "Transporte estudiantil en la FICCT–UAGRM"
+    doc.core_properties.subject = "Informe final APA 7 — MAT 202 SC — n = 31"
+    doc.core_properties.author = "Saul Pedrazas Yepez; Oscar Alejandro Nava Orihuela; Matías Cesar Montaño Salamanca; Fabricio Lupati Azurduy"
+    doc.core_properties.keywords = "FICCT, UAGRM, MAT202, transporte estudiantil, APA 7, n=31"
+    doc.save(DOCX_PATH)
+    print(f"DOCX generado: {DOCX_PATH}")
+
+    if PDF_PATH.exists():
+        PDF_PATH.unlink()
+    cmd = ["libreoffice", "--headless", "--convert-to", "pdf", "--outdir", str(FINAL_DIR), str(DOCX_PATH)]
+    res = subprocess.run(cmd, text=True, capture_output=True, timeout=180)
+    print(res.stdout.strip())
+    if res.returncode != 0 or not PDF_PATH.exists():
+        print(res.stderr, file=sys.stderr)
+        raise RuntimeError("LibreOffice no generó el PDF esperado")
+    print(f"PDF generado: {PDF_PATH}")
+    return DOCX_PATH, PDF_PATH
+
+
+if __name__ == "__main__":
+    construir_informe()
