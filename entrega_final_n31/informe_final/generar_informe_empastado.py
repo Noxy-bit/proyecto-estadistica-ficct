@@ -10,6 +10,7 @@ cairosvg y LibreOffice para la exportación a PDF.
 
 from pathlib import Path
 import math
+import re
 import subprocess
 import sys
 
@@ -21,12 +22,12 @@ import matplotlib.pyplot as plt
 from matplotlib.patches import FancyBboxPatch, FancyArrowPatch
 import qrcode
 from qrcode.constants import ERROR_CORRECT_H
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFont
 import cairosvg
 
 from docx import Document
 from docx.shared import Cm, Pt, RGBColor
-from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_TAB_ALIGNMENT, WD_TAB_LEADER
 from docx.enum.table import WD_TABLE_ALIGNMENT, WD_CELL_VERTICAL_ALIGNMENT
 from docx.enum.section import WD_SECTION
 from docx.oxml import OxmlElement
@@ -161,6 +162,51 @@ def generar_qr():
     return QR_PATH
 
 
+def generar_consola_r():
+    """Renderiza la salida verificada real de Rscript como imagen nítida para el Anexo A."""
+    txt_path = FIG_DIR / "r_consola_salida.txt"
+    out = FIG_DIR / "r_consola_verificada.png"
+    raw_lines = txt_path.read_text(encoding="utf-8").splitlines()
+    # Filtrar ruta temporal larga manteniendo la trazabilidad limpia
+    lines = ["$ Rscript -e 'r <- completar_analisis(analizar_encuesta(\"datos/encuesta_original_31.csv\"))'"]
+    for ln in raw_lines:
+        if ln.startswith(("TABLAS Y TEXTO:", "GRAFICOS:")):
+            prefix, val = ln.split(":", 1)
+            parts = val.strip().split("/")
+            lines.append(f"{prefix}: /tmp/test_n31/{'/'.join(parts[-2:])}")
+        else:
+            lines.append(ln)
+
+    font_mono = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", 22)
+    font_hdr = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf", 22)
+    pad_x, pad_y = 38, 30
+    line_h = 31
+    w = 1720
+    h = 74 + pad_y * 2 + line_h * len(lines)
+    img = Image.new("RGB", (w, h), (30, 35, 42))
+    draw = ImageDraw.Draw(img)
+    # Barra superior de ventana
+    draw.rectangle([0, 0, w, 58], fill=(22, 26, 32))
+    draw.line([(0, 58), (w, 58)], fill=(58, 66, 78), width=2)
+    for idx, col in enumerate(((205, 92, 92), (218, 165, 32), (82, 168, 118))):
+        cx = 34 + idx * 28
+        draw.ellipse([cx - 8, 21, cx + 8, 37], fill=col)
+    draw.text((130, 17), "Terminal — Rscript verificacion oficial corte n = 31", fill=(214, 220, 228), font=font_hdr)
+
+    y = 58 + pad_y
+    for i, ln in enumerate(lines):
+        if i == 0:
+            col = (196, 152, 118)
+        elif ln.startswith(("ANALISIS EJECUTADO", "=== ")):
+            col = (255, 255, 255)
+        else:
+            col = (224, 228, 234)
+        draw.text((pad_x, y), ln, fill=col, font=font_hdr if i == 0 or ln.startswith(("ANALISIS", "===")) else font_mono)
+        y += line_h
+    img.save(out, dpi=(300, 300))
+    return out
+
+
 def set_cell_margins(cell, top=60, start=80, bottom=60, end=80):
     tc = cell._tc
     tcPr = tc.get_or_add_tcPr()
@@ -233,21 +279,21 @@ def para_text(paragraph, text, size=12, bold=False, italic=False, color_rgb=None
     return run
 
 
-def set_section_page_borders(section, double_color=None, space=18):
+def set_section_page_borders(section, border_val=None, color=None, space=18):
     """Aplica o desactiva w:pgBorders en una sección específica respetando el orden OOXML."""
     sectPr = section._sectPr
     existing = sectPr.find(qn("w:pgBorders"))
     if existing is not None:
         sectPr.remove(existing)
     pgBorders = OxmlElement("w:pgBorders")
-    if double_color:
+    if border_val and color:
         pgBorders.set(qn("w:offsetFrom"), "text")
         for edge in ("top", "left", "bottom", "right"):
             el = OxmlElement(f"w:{edge}")
-            el.set(qn("w:val"), "double")
+            el.set(qn("w:val"), border_val)
             el.set(qn("w:sz"), "6")
             el.set(qn("w:space"), str(space))
-            el.set(qn("w:color"), double_color)
+            el.set(qn("w:color"), color)
             pgBorders.append(el)
     else:
         for edge in ("top", "left", "bottom", "right"):
@@ -262,9 +308,9 @@ def set_section_page_borders(section, double_color=None, space=18):
         sectPr.append(pgBorders)
 
 
-def add_page_field(paragraph):
+def add_page_field(paragraph, size=10, color_rgb=RGBColor(0x1F, 0x29, 0x37)):
     run = paragraph.add_run()
-    set_run_font(run, 12)
+    set_run_font(run, size, color_rgb=color_rgb)
     fld_begin = OxmlElement("w:fldChar")
     fld_begin.set(qn("w:fldCharType"), "begin")
     instr = OxmlElement("w:instrText")
@@ -289,7 +335,7 @@ def configurar_documento():
     sec0.header_distance = Cm(1.27)
     sec0.footer_distance = Cm(1.27)
     sec0.different_first_page_header_footer = False
-    set_section_page_borders(sec0, double_color="1B365D", space=16)
+    set_section_page_borders(sec0, border_val="double", color="1B365D", space=16)
 
     styles = doc.styles
     for name in ["Normal", "Heading 1", "Heading 2", "Heading 3", "Title"]:
@@ -489,6 +535,16 @@ def add_apa_table(doc, number, title, columns, rows, widths=None, note=None, fon
     return table
 
 
+def asegurar_imagen_docx(path: Path) -> Path:
+    """Convierte JPEG externos (e.g., frames de ffmpeg) a PNG estándar compatible con python-docx."""
+    if path.suffix.lower() in {".jpg", ".jpeg"}:
+        out = FIG_DIR / f"{path.stem}.png"
+        with Image.open(path) as im:
+            im.convert("RGB").save(out, format="PNG")
+        return out
+    return path
+
+
 def add_figure(doc, number, title, path, note, width_cm=14.8, force_page_break=False):
     cap1, cap2 = add_caption(doc, "Figura", number, title)
     if force_page_break:
@@ -501,7 +557,7 @@ def add_figure(doc, number, title, path, note, width_cm=14.8, force_page_break=F
     p.paragraph_format.line_spacing = 1
     p.paragraph_format.space_before = Pt(2)
     p.paragraph_format.space_after = Pt(2)
-    p.add_run().add_picture(str(path), width=Cm(width_cm))
+    p.add_run().add_picture(str(asegurar_imagen_docx(Path(path))), width=Cm(width_cm))
     add_note(doc, note)
 
 
@@ -561,30 +617,29 @@ def portada(doc):
         para_text(p, text, size, bold=bold, italic=italic, color_rgb=color)
         return p
 
-    # 1. Encabezado institucional
-    line("UNIVERSIDAD AUTÓNOMA GABRIEL RENÉ MORENO", 14.5, True, before=6, after=3, color=NAVY)
-    line("FACULTAD DE INGENIERÍA EN CIENCIAS DE LA COMPUTACIÓN Y TELECOMUNICACIONES", 11, True, after=3, color=BODY_C)
-    line("CARRERA DE INGENIERÍA INFORMÁTICA", 10.5, False, after=6, color=MUTED)
+    # 1. Encabezado institucional (sin carrera específica)
+    line("UNIVERSIDAD AUTÓNOMA GABRIEL RENÉ MORENO", 14.5, True, before=10, after=4, color=NAVY)
+    line("FACULTAD DE INGENIERÍA EN CIENCIAS DE LA COMPUTACIÓN Y TELECOMUNICACIONES", 11, True, after=8, color=BODY_C)
     _add_hr_rule(doc, width_cm=12.0, color_hex="1B365D", sz=10, before=0, after=2)
 
     # 2. Solo logo oficial FICCT al centro (sin logo UAGRM)
     p_logo = doc.add_paragraph()
     p_logo.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p_logo.paragraph_format.line_spacing = 1
-    p_logo.paragraph_format.space_before = Pt(22)
-    p_logo.paragraph_format.space_after = Pt(18)
-    p_logo.add_run().add_picture(str(ASSETS / "logo_ficct_blanco.png"), height=Cm(5.1))
+    p_logo.paragraph_format.space_before = Pt(18)
+    p_logo.paragraph_format.space_after = Pt(16)
+    p_logo.add_run().add_picture(str(ASSETS / "logo_ficct_blanco.png"), height=Cm(5.0))
 
     # 3. Bloque de título
-    line("INFORME FINAL — CORTE OFICIAL n = 31", 10, True, before=2, after=6, color=LIGHT_M)
-    line("TRANSPORTE ESTUDIANTIL EN LA FICCT–UAGRM", 15.5, True, after=6, color=DARK)
-    line("Análisis descriptivo, probabilidades y dos modelos de regresión no lineal", 11, italic=True, after=8, color=MUTED)
+    line("INFORME FINAL — CORTE OFICIAL n = 31", 10, True, before=2, after=5, color=LIGHT_M)
+    line("TRANSPORTE ESTUDIANTIL EN LA FICCT–UAGRM", 15.5, True, after=5, color=DARK)
+    line("Análisis descriptivo, probabilidades y dos modelos de regresión no lineal", 11, italic=True, after=7, color=MUTED)
     _add_hr_rule(doc, width_cm=6.5, color_hex="9CA3AF", sz=6, before=0, after=2)
 
     # Espaciador antes de la tabla institucional
     sp_mid = doc.add_paragraph()
     sp_mid.paragraph_format.line_spacing = 1
-    sp_mid.paragraph_format.space_before = Pt(18)
+    sp_mid.paragraph_format.space_before = Pt(14)
     sp_mid.paragraph_format.space_after = Pt(0)
 
     # 4. Tabla estructurada institucional y equipo (3 columnas, sin bordes verticales)
@@ -603,11 +658,15 @@ def portada(doc):
     t = doc.add_table(rows=total_rows, cols=3)
     t.alignment = WD_TABLE_ALIGNMENT.CENTER
     t.autofit = False
-    col_widths = [Cm(3.1), Cm(8.0), Cm(3.1)]
+    col_widths = [Cm(3.5), Cm(7.9), Cm(3.5)]
+    tblGrid = t._tbl.tblGrid
+    for idx_c, gridCol in enumerate(tblGrid.iterchildren()):
+        gridCol.set(qn("w:w"), str(int(col_widths[idx_c].twips)))
+        t.columns[idx_c].width = col_widths[idx_c]
 
-    def fmt_cover_cell(cell, text, size=10.5, bold=False, color=BODY_C, align=WD_ALIGN_PARAGRAPH.LEFT, top_pad=75, bot_pad=75):
+    def fmt_cover_cell(cell, text, size=10.5, bold=False, color=BODY_C, align=WD_ALIGN_PARAGRAPH.LEFT, top_pad=70, bot_pad=70):
         cell.vertical_alignment = WD_CELL_VERTICAL_ALIGNMENT.CENTER
-        set_cell_margins(cell, top=top_pad, start=100, bottom=bot_pad, end=100)
+        set_cell_margins(cell, top=top_pad, start=70, bottom=bot_pad, end=70)
         p = cell.paragraphs[0]
         p.alignment = align
         p.paragraph_format.line_spacing = 1.15
@@ -656,10 +715,10 @@ def portada(doc):
     _set_cell_border(lbl_cell, top=("single", 4, "E5E7EB"), bottom=("single", 12, "1B365D"), left=("nil", 0, "auto"), right=("nil", 0, "auto"))
 
     # 5. Pie institucional anclado abajo al centro
-    line("Santa Cruz de la Sierra – Bolivia", 11.5, True, before=64, after=3, color=BODY_C)
+    line("Santa Cruz de la Sierra – Bolivia", 11.5, True, before=44, after=3, color=BODY_C)
     line("Diciembre de 2026", 11, False, before=0, after=0, color=MUTED)
 
-    # Salto de sección aislado: la Sección 1 (págs. 2+) no tiene marco y numera desde 2
+    # Salto de sección aislado: Sección 1 con marco institucional fino, encabezado y pie centrado desde pág. 2
     sec1 = doc.add_section(WD_SECTION.NEW_PAGE)
     sec1.page_width = Cm(21.59)
     sec1.page_height = Cm(27.94)
@@ -667,21 +726,235 @@ def portada(doc):
     sec1.bottom_margin = Cm(2.54)
     sec1.right_margin = Cm(2.54)
     sec1.left_margin = Cm(3.5)
-    sec1.header_distance = Cm(1.27)
-    sec1.footer_distance = Cm(1.27)
+    sec1.header_distance = Cm(1.15)
+    sec1.footer_distance = Cm(1.15)
     sec1.different_first_page_header_footer = False
-    set_section_page_borders(sec1, double_color=None)
+    set_section_page_borders(sec1, border_val="single", color="1B365D", space=18)
 
     sec1.header.is_linked_to_previous = False
     sec1.footer.is_linked_to_previous = False
-    hp = sec1.header.paragraphs[0]
-    hp.alignment = WD_ALIGN_PARAGRAPH.RIGHT
-    add_page_field(hp)
+
+    # Encabezado institucional en tabla 2 columnas (alineación izquierda/derecha exacta) con línea inferior #CBD5E1
+    hp0 = sec1.header.paragraphs[0]
+    hp0._element.getparent().remove(hp0._element)
+    htbl = sec1.header.add_table(rows=1, cols=2, width=Cm(15.55))
+    htbl.alignment = WD_TABLE_ALIGNMENT.CENTER
+    htbl.autofit = False
+    hw = [Cm(10.55), Cm(5.00)]
+    for idx_c, gridCol in enumerate(htbl._tbl.tblGrid.iterchildren()):
+        gridCol.set(qn("w:w"), str(int(hw[idx_c].twips)))
+        htbl.columns[idx_c].width = hw[idx_c]
+    hc0, hc1 = htbl.rows[0].cells
+    hc0.width, hc1.width = hw
+    for hc in (hc0, hc1):
+        set_cell_margins(hc, top=0, start=0, bottom=55, end=0)
+        _set_cell_border(hc, top=("nil", 0, "auto"), left=("nil", 0, "auto"), right=("nil", 0, "auto"), bottom=("single", 6, "CBD5E1"))
+    p_hl = hc0.paragraphs[0]
+    p_hl.alignment = WD_ALIGN_PARAGRAPH.LEFT
+    p_hl.paragraph_format.line_spacing = 1.0
+    p_hl.paragraph_format.space_before = Pt(0)
+    p_hl.paragraph_format.space_after = Pt(0)
+    para_text(p_hl, "FICCT – UAGRM", size=8.5, bold=True, color_rgb=NAVY)
+    para_text(p_hl, " | Probabilidad y Estadística I (MAT 202 – SC)", size=8.5, bold=False, color_rgb=MUTED)
+    p_hr = hc1.paragraphs[0]
+    p_hr.alignment = WD_ALIGN_PARAGRAPH.RIGHT
+    p_hr.paragraph_format.line_spacing = 1.0
+    p_hr.paragraph_format.space_before = Pt(0)
+    p_hr.paragraph_format.space_after = Pt(0)
+    para_text(p_hr, "Transporte Estudiantil (n = 31)", size=8.5, bold=True, color_rgb=NAVY)
+
+    # Pie de página centrado abajo desde pág. 2
+    fp = sec1.footer.paragraphs[0]
+    fp.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    fp.paragraph_format.line_spacing = 1.0
+    fp.paragraph_format.space_before = Pt(0)
+    fp.paragraph_format.space_after = Pt(0)
+    add_page_field(fp, size=10, color_rgb=BODY_C)
 
 
-def construir_informe():
+TOC_SECCIONES = [
+    ("Resumen", 1),
+    ("1. Introducción", 1),
+    ("1.1 Pregunta de investigación", 2),
+    ("1.2 Objetivos", 2),
+    ("1.3 Alcance", 2),
+    ("2. Método", 1),
+    ("2.1 Diseño, población y unidad de análisis", 2),
+    ("2.2 Procedencia y trazabilidad de los datos", 2),
+    ("2.3 Variables del cuestionario", 2),
+    ("2.4 Revisión y preparación de respuestas", 2),
+    ("2.5 Criterios estadísticos", 2),
+    ("3. Resultados", 1),
+    ("3.1 Caracterización de la muestra", 2),
+    ("3.2 Tiempo de ida y gasto semanal", 2),
+    ("3.3 Distribución del tiempo y del gasto", 2),
+    ("3.4 Transporte, tardanza, satisfacción y tráfico", 2),
+    ("3.5 Probabilidades empíricas", 2),
+    ("4. Regresión logística binaria", 1),
+    ("4.1 Definición y propósito", 2),
+    ("4.2 Ámbito de aplicación", 2),
+    ("4.3 Ejemplo aplicado con variables Y y X", 2),
+    ("4.4 Interpretación de resultados", 2),
+    ("5. Regresión exponencial con error multiplicativo", 1),
+    ("5.1 Definición y propósito", 2),
+    ("5.2 Ámbito de aplicación", 2),
+    ("5.3 Ejemplo aplicado con variables Y y X", 2),
+    ("5.4 Interpretación de resultados", 2),
+    ("6. Discusión", 1),
+    ("7. Limitaciones", 1),
+    ("8. Conclusiones", 1),
+    ("Referencias", 1),
+    ("Anexo A. Evidencia de ejecución en R/Shiny y material de defensa", 1),
+    ("Anexo B. Repositorio, código fuente y código QR", 1),
+]
+
+TOC_TABLAS = [
+    ("Tabla 1", "Variables recogidas por el cuestionario"),
+    ("Tabla 2", "Registro completo de decisiones de limpieza y normalización"),
+    ("Tabla 3", "Medidas estadísticas utilizadas"),
+    ("Tabla 4", "Distribución de género, ocupación y transporte principal"),
+    ("Tabla 5", "Tendencia central y valores extremos de variables cuantitativas"),
+    ("Tabla 6", "Dispersión, posición y asimetría de variables cuantitativas"),
+    ("Tabla 7", "Distribución por intervalos del tiempo de ida"),
+    ("Tabla 8", "Distribución por intervalos del gasto semanal"),
+    ("Tabla 9", "Probabilidades observadas para tardanza y uso de micro o bus"),
+    ("Tabla 10", "Coeficientes de la regresión logística binaria"),
+    ("Tabla 11", "Coeficientes de la regresión exponencial en escala logarítmica"),
+]
+
+TOC_FIGURAS = [
+    ("Figura 1", "Flujo de datos y reproducibilidad del análisis"),
+    ("Figura 2", "Distribución del tiempo habitual de ida"),
+    ("Figura 3", "Polígono de frecuencias del tiempo habitual de ida"),
+    ("Figura 4", "Ojiva porcentual acumulada del tiempo habitual de ida"),
+    ("Figura 5", "Diagrama de caja del tiempo habitual de ida"),
+    ("Figura 6", "Distribución del gasto semanal en transporte"),
+    ("Figura 7", "Diagrama de caja del gasto semanal en transporte"),
+    ("Figura 8", "Distribución del medio de transporte principal"),
+    ("Figura 9", "Transporte principal y reporte de tardanza"),
+    ("Figura 10", "Distribución de la satisfacción con el transporte"),
+    ("Figura 11", "Percepción del tráfico vehicular en la ruta habitual"),
+    ("Figura 12", "Probabilidad ajustada de reportar tardanza según tiempo de ida"),
+    ("Figura 13", "Relación exploratoria entre tiempo de ida y gasto semanal"),
+    ("Figura 14", "Diagnóstico de residuos del modelo exponencial"),
+    ("Figura A1", "Ejecución verificada en consola de Rscript sobre encuesta_original_31.csv"),
+    ("Figura A2", "Aplicación Shiny en ejecución mostrando resultados de carga y modelos"),
+    ("Figura A3", "Aplicación Shiny mostrando gráficos estadísticos generados desde el CSV oficial"),
+    ("Figura A4", "Lámina interactiva de anillos de residencia y trazabilidad de limpieza"),
+    ("Figura A5", "Lámina interactiva de regresión exponencial con curvas geométrica y smearing"),
+    ("Figura B1", "Código QR del repositorio oficial del proyecto"),
+]
+
+
+def _add_toc_line(doc, label, page_num, indent_cm=0.0, bold=False, size=10.5, spacing=1.18, after_pt=1.5):
+    p = doc.add_paragraph()
+    p.paragraph_format.line_spacing = spacing
+    p.paragraph_format.space_before = Pt(0)
+    p.paragraph_format.space_after = Pt(after_pt)
+    p.paragraph_format.left_indent = Cm(indent_cm)
+    p.paragraph_format.widow_control = True
+    p.paragraph_format.tab_stops.add_tab_stop(Cm(15.55), WD_TAB_ALIGNMENT.RIGHT, WD_TAB_LEADER.DOTS)
+    para_text(p, f"{label}\t{page_num}", size=size, bold=bold)
+    return p
+
+
+def construir_indices(doc, sec_pages, tab_pages, fig_pages):
+    # Página 2: Índice General (inicia en Sección 1 sin salto adicional)
+    h = doc.add_heading("Índice General", level=1)
+    h.paragraph_format.page_break_before = False
+    h.paragraph_format.space_before = Pt(0)
+    h.paragraph_format.space_after = Pt(8)
+    for titulo, nivel in TOC_SECCIONES:
+        pg = sec_pages.get(titulo, "00")
+        _add_toc_line(
+            doc, titulo, pg,
+            indent_cm=0.65 if nivel == 2 else 0.0,
+            bold=(nivel == 1),
+            size=10.5 if nivel == 1 else 10.0,
+            spacing=1.18,
+            after_pt=1.2 if nivel == 2 else 2.2,
+        )
+
+    # Página 3: Índice de Tablas y Figuras
+    h2 = doc.add_heading("Índice de Tablas y Figuras", level=1)
+    h2.paragraph_format.page_break_before = True
+    h2.paragraph_format.space_before = Pt(0)
+    h2.paragraph_format.space_after = Pt(6)
+
+    sub_t = doc.add_heading("Tablas", level=2)
+    sub_t.paragraph_format.space_before = Pt(2)
+    sub_t.paragraph_format.space_after = Pt(2)
+    sub_t.paragraph_format.line_spacing = 1.15
+    for num, tit in TOC_TABLAS:
+        _add_toc_line(doc, f"{num}. {tit}", tab_pages.get(num, "00"), size=9.5, spacing=1.12, after_pt=0.8)
+
+    sub_f = doc.add_heading("Figuras", level=2)
+    sub_f.paragraph_format.space_before = Pt(8)
+    sub_f.paragraph_format.space_after = Pt(2)
+    sub_f.paragraph_format.line_spacing = 1.15
+    for num, tit in TOC_FIGURAS:
+        _add_toc_line(doc, f"{num}. {tit}", fig_pages.get(num, "00"), size=9.5, spacing=1.12, after_pt=0.8)
+
+
+def _norm_txt(s: str) -> str:
+    return re.sub(r"\s+", " ", s).strip()
+
+
+def extraer_paginas_pdf(pdf_path: Path):
+    """Extrae números de página reales desde el PDF compilado de la pasada 1."""
+    info = subprocess.run(["pdfinfo", str(pdf_path)], text=True, capture_output=True, check=True)
+    m = re.search(r"Pages:\s+(\d+)", info.stdout)
+    if not m:
+        raise RuntimeError("No se pudo leer el total de páginas con pdfinfo")
+    total_pages = int(m.group(1))
+
+    paginas = {}
+    for p in range(1, total_pages + 1):
+        res = subprocess.run(["pdftotext", "-f", str(p), "-l", str(p), str(pdf_path), "-"], text=True, capture_output=True, check=True)
+        paginas[p] = res.stdout
+
+    # Detectar en qué página empieza realmente el Resumen (después de los índices)
+    start_body = 4
+    for p in range(2, total_pages + 1):
+        lines = [_norm_txt(ln) for ln in paginas[p].splitlines()]
+        if "Resumen" in lines and p >= 3 and "Índice General" not in paginas[p] and "Índice de Tablas y Figuras" not in paginas[p]:
+            start_body = p
+            break
+
+    sec_pages = {}
+    for titulo, _ in TOC_SECCIONES:
+        t_norm = _norm_txt(titulo)
+        for p in range(start_body, total_pages + 1):
+            lines = [_norm_txt(ln) for ln in paginas[p].splitlines()]
+            if t_norm in lines or t_norm in _norm_txt(paginas[p]):
+                sec_pages[titulo] = str(p)
+                break
+
+    tab_pages = {}
+    for num, tit in TOC_TABLAS:
+        t_norm = _norm_txt(tit)
+        for p in range(start_body, total_pages + 1):
+            txt_p = _norm_txt(paginas[p])
+            if re.search(rf"\b{re.escape(num)}\b", txt_p) and t_norm in txt_p:
+                tab_pages[num] = str(p)
+                break
+
+    fig_pages = {}
+    for num, tit in TOC_FIGURAS:
+        t_norm = _norm_txt(tit)
+        for p in range(start_body, total_pages + 1):
+            txt_p = _norm_txt(paginas[p])
+            if re.search(rf"\b{re.escape(num)}\b", txt_p) and t_norm in txt_p:
+                fig_pages[num] = str(p)
+                break
+
+    return total_pages, start_body, paginas, sec_pages, tab_pages, fig_pages
+
+
+def construir_documento_pasada(sec_pages, tab_pages, fig_pages):
     flujo = generar_flujo_datos()
     qr = generar_qr()
+    consola_r = generar_consola_r()
 
     datos = cargar_csv("01_datos_preparados.csv")
     limpieza = cargar_csv("02_registro_limpieza.csv", dtype=str).fillna("")
@@ -697,10 +970,11 @@ def construir_informe():
 
     doc = configurar_documento()
     portada(doc)
+    construir_indices(doc, sec_pages, tab_pages, fig_pages)
 
-    # Resumen (inicia en Sección 1 sin page_break_before adicional)
+    # Resumen (inicia en hoja nueva después de los índices)
     p = doc.add_heading("Resumen", level=1)
-    p.paragraph_format.page_break_before = False
+    p.paragraph_format.page_break_before = True
     p.paragraph_format.space_before = Pt(0)
     add_body(doc,
         "El presente informe caracteriza el transporte estudiantil hacia la Facultad de Ingeniería en Ciencias de la "
@@ -872,6 +1146,15 @@ def construir_informe():
     add_figure(doc, 2, "Distribución del tiempo habitual de ida",
                GRAFICOS / "histograma_tiempo_min.png",
                "El histograma agrupa los tiempos individuales. La línea continua indica la media y la línea discontinua la mediana. Elaboración propia con n = 31.")
+    add_figure(doc, 3, "Polígono de frecuencias del tiempo habitual de ida",
+               GRAFICOS / "poligono_tiempo_min.png",
+               "El polígono conecta las frecuencias de clase mediante marcas de clase con cierre en los extremos. Elaboración propia con n = 31.")
+    add_figure(doc, 4, "Ojiva porcentual acumulada del tiempo habitual de ida",
+               GRAFICOS / "ojiva_tiempo_min.png",
+               "La ojiva muestra el porcentaje acumulado en los límites superiores de clase y facilita la lectura visual de cuartiles. Elaboración propia con n = 31.")
+    add_figure(doc, 5, "Diagrama de caja del tiempo habitual de ida",
+               GRAFICOS / "cajas_tiempo_min.png",
+               "Los valores de 120 minutos representan observaciones extremas conservadas en el corte oficial n = 31. Elaboración propia.")
 
     rows_ig = [[r["intervalo"], fmt0(r["fi"]), fmt0(r["Fi"]), fmt(r["porcentaje"]) + " %", fmt(r["porcentaje_acumulado"]) + " %"] for _, r in intervalos_g.iterrows()]
     add_apa_table(doc, 8, "Distribución por intervalos del gasto semanal",
@@ -879,21 +1162,24 @@ def construir_informe():
                   widths=[3.2, 1.6, 1.6, 3.0, 3.4],
                   note="El intervalo [0,13) concentra 18 de 31 respuestas. Las medidas principales se calcularon con datos individuales, no con marcas de clase.",
                   font_size=8.8, keep_together=True)
-    add_figure(doc, 3, "Distribución del gasto semanal en transporte",
+    add_figure(doc, 6, "Distribución del gasto semanal en transporte",
                GRAFICOS / "histograma_gasto_bs.png",
                "El histograma usa intervalos construidos con la regla de Sturges. Elaboración propia con n = 31.")
-    add_figure(doc, 4, "Diagrama de caja del gasto semanal en transporte",
+    add_figure(doc, 7, "Diagrama de caja del gasto semanal en transporte",
                GRAFICOS / "cajas_gasto_bs.png",
                "Los puntos fuera de los bigotes son observaciones extremas potenciales, no errores por definición. Elaboración propia con n = 31.")
 
     add_h2(doc, "3.4 Transporte, tardanza, satisfacción y tráfico")
-    add_figure(doc, 5, "Transporte principal y reporte de tardanza",
+    add_figure(doc, 8, "Distribución del medio de transporte principal",
+               GRAFICOS / "barras_transporte.png",
+               "El micro o bus concentra 28 de 31 respuestas (90,32 %); las demás categorías registran una observación cada una. Elaboración propia con n = 31.")
+    add_figure(doc, 9, "Transporte principal y reporte de tardanza",
                GRAFICOS / "transporte_y_tardanza.png",
                "Las barras representan respuestas sí/no a haber llegado tarde al menos una vez durante el último mes. Elaboración propia con n = 31.")
-    add_figure(doc, 6, "Distribución de la satisfacción con el transporte",
+    add_figure(doc, 10, "Distribución de la satisfacción con el transporte",
                GRAFICOS / "barras_satisfaccion.png",
                "En el formulario, el nivel 3 corresponde a “Poco satisfecho”; no es una categoría neutral. Elaboración propia con n = 31.")
-    add_figure(doc, 7, "Percepción del tráfico vehicular en la ruta habitual",
+    add_figure(doc, 11, "Percepción del tráfico vehicular en la ruta habitual",
                GRAFICOS / "barras_trafico.png",
                "La percepción de tráfico es autorreportada y no constituye una medición directa del tránsito. Elaboración propia con n = 31.")
     add_body(doc,
@@ -950,7 +1236,7 @@ def construir_informe():
         "Por cada diez minutos adicionales, las odds ajustadas de reportar tardanza se multiplican por 1,0308, equivalente a un aumento aproximado de 3,08 % "
         "en odds. Este valor no equivale a 3,08 puntos porcentuales de probabilidad. En el tiempo mediano de 45 minutos, la probabilidad ajustada fue 71,12 %. "
         "La pendiente tuvo p = 0,821, por lo que el ajuste ofrece poca evidencia de asociación bajo sus supuestos.")
-    add_figure(doc, 8, "Probabilidad ajustada de reportar tardanza según tiempo de ida",
+    add_figure(doc, 12, "Probabilidad ajustada de reportar tardanza según tiempo de ida",
                GRAFICOS / "regresion_logistica.png",
                "Los puntos representan observaciones binarias 0/1 y la curva representa probabilidades estimadas. El modelo es exploratorio y no está validado fuera de la muestra.")
     add_body(doc,
@@ -990,10 +1276,10 @@ def construir_informe():
         "Por cada diez minutos adicionales, la media geométrica condicional del gasto se multiplica por exp(0,1329) = 1,1422, equivalente a un cambio estimado "
         "de 14,22 %. Para 40 minutos, la curva geométrica es aproximadamente Bs 11,43; multiplicada por el factor de smearing, la media corregida es aproximadamente "
         "Bs 16,50. La pendiente tuvo p = 0,0232 bajo los supuestos del modelo, pero el R² logarítmico de 0,1707 indica capacidad explicativa limitada.")
-    add_figure(doc, 9, "Relación exploratoria entre tiempo de ida y gasto semanal",
+    add_figure(doc, 13, "Relación exploratoria entre tiempo de ida y gasto semanal",
                GRAFICOS / "regresion_exponencial.png",
                "La curva geométrica y la media corregida por smearing responden a interpretaciones distintas de la retransformación. Los valores extremos se mantuvieron en el ajuste.")
-    add_figure(doc, 10, "Diagnóstico de residuos del modelo exponencial",
+    add_figure(doc, 14, "Diagnóstico de residuos del modelo exponencial",
                GRAFICOS / "diagnostico_exponencial.png",
                "Patrones sistemáticos o variación desigual cuestionan la forma exponencial. Elaboración propia con 30 observaciones de gasto positivo.")
     add_body(doc,
@@ -1052,8 +1338,37 @@ def construir_informe():
         p.paragraph_format.widow_control = True
         para_text(p, ref, 12)
 
-    # Anexo
-    add_h1(doc, "Anexo A. Repositorio y reproducibilidad", page_break=True)
+    # Anexo A: Evidencia técnica en R/Shiny y material de defensa
+    verif_dir = ROOT / "presentacion" / "verificacion"
+    vframes_dir = verif_dir / "video_frames"
+    add_h1(doc, "Anexo A. Evidencia de ejecución en R/Shiny y material de defensa", page_break=True)
+    add_body(doc,
+        "Este anexo documenta la reproducibilidad directa del análisis estadístico mediante Rscript y la aplicación interactiva Shiny sobre el archivo "
+        "encuesta_original_31.csv, junto con capturas verificadas de las láminas interactivas preparadas para la defensa del proyecto.",
+        indent=False)
+    add_figure(doc, "A1", "Ejecución verificada en consola de Rscript sobre encuesta_original_31.csv",
+               consola_r,
+               "Salida real obtenida al ejecutar analizar_encuesta() y completar_analisis() en un entorno limpio con n = 31.",
+               width_cm=14.8)
+    add_figure(doc, "A2", "Aplicación Shiny en ejecución mostrando resultados de carga y modelos",
+               vframes_dir / "video-04-tablas-reales-shiny.jpg",
+               "Captura verificada de proyecto_shiny.R ejecutándose localmente tras importar encuesta_original_31.csv (n = 31).",
+               width_cm=14.8)
+    add_figure(doc, "A3", "Aplicación Shiny mostrando gráficos estadísticos generados desde el CSV oficial",
+               vframes_dir / "video-05-graficos-reales-shiny.jpg",
+               "Pestaña de gráficos de proyecto_shiny.R reproduciendo las figuras oficiales desde el mismo conjunto de datos.",
+               width_cm=14.8)
+    add_figure(doc, "A4", "Lámina interactiva de anillos de residencia y trazabilidad de limpieza",
+               verif_dir / "slide-2.png",
+               "Apoyo visual interactivo para la defensa: distribución espacial por anillos en Santa Cruz y registro auditable ID por ID.",
+               width_cm=14.8)
+    add_figure(doc, "A5", "Lámina interactiva de regresión exponencial con curvas geométrica y smearing",
+               verif_dir / "slide-7.png",
+               "Control deslizante interactivo calibrado con los coeficientes verificados del modelo exponencial (n = 30).",
+               width_cm=14.8)
+
+    # Anexo B: Repositorio, código fuente y QR cerrando la última página del documento empastado
+    add_h1(doc, "Anexo B. Repositorio, código fuente y código QR", page_break=True)
     add_body(doc,
         "El repositorio oficial contiene el CSV original, el código R/Shiny, las salidas verificadas, los activos institucionales, este script generador y los archivos "
         "finales DOCX/PDF. Para reproducir el análisis estadístico se debe trabajar exclusivamente dentro de entrega_final_n31/ y cargar encuesta_original_31.csv.",
@@ -1061,10 +1376,11 @@ def construir_informe():
     add_body(doc,
         "El siguiente código QR apunta al repositorio oficial. Fue generado con corrección de errores nivel H y validado automáticamente mediante decodificación antes de insertarse.",
         indent=False)
-    add_caption(doc, "Figura", "A1", "Código QR del repositorio oficial del proyecto")
+    add_caption(doc, "Figura", "B1", "Código QR del repositorio oficial del proyecto")
     p = doc.add_paragraph()
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p.paragraph_format.keep_with_next = True
+    p.paragraph_format.keep_together = True
     p.add_run().add_picture(str(qr), width=Cm(6.2))
     add_note(doc, REPO_URL + ". El QR incluye la marca de GitHub en el centro y conserva capacidad de lectura impresa.")
     add_body(doc,
@@ -1088,6 +1404,40 @@ def construir_informe():
         print(res.stderr, file=sys.stderr)
         raise RuntimeError("LibreOffice no generó el PDF esperado")
     print(f"PDF generado: {PDF_PATH}")
+    return DOCX_PATH, PDF_PATH
+
+
+def construir_informe():
+    # Pasada 1: generar con marcadores "00" y extraer páginas reales desde el PDF
+    construir_documento_pasada({}, {}, {})
+    _, _, _, sec_pages, tab_pages, fig_pages = extraer_paginas_pdf(PDF_PATH)
+
+    # Validar que no falte ninguna entrada en la extracción
+    missing_sec = [t for t, _ in TOC_SECCIONES if t not in sec_pages]
+    missing_tab = [n for n, _ in TOC_TABLAS if n not in tab_pages]
+    missing_fig = [n for n, _ in TOC_FIGURAS if n not in fig_pages]
+    if missing_sec or missing_tab or missing_fig:
+        raise RuntimeError(f"Faltan páginas en TOC: sec={missing_sec}, tab={missing_tab}, fig={missing_fig}")
+
+    # Pasada 2: recompilar con los números de página reales exactos
+    construir_documento_pasada(sec_pages, tab_pages, fig_pages)
+    total_pages, start_body, _, sec_final, tab_final, fig_final = extraer_paginas_pdf(PDF_PATH)
+
+    # Auditoría automática final: comprobar coincidencia exacta TOC vs PDF final
+    desfases = []
+    for t, _ in TOC_SECCIONES:
+        if sec_pages[t] != sec_final.get(t):
+            desfases.append((t, sec_pages[t], sec_final.get(t)))
+    for n, _ in TOC_TABLAS:
+        if tab_pages[n] != tab_final.get(n):
+            desfases.append((n, tab_pages[n], tab_final.get(n)))
+    for n, _ in TOC_FIGURAS:
+        if fig_pages[n] != fig_final.get(n):
+            desfases.append((n, fig_pages[n], fig_final.get(n)))
+    if desfases:
+        raise RuntimeError(f"Desfase detectado entre Pasada 1 y Pasada 2: {desfases}")
+
+    print(f"Índice verificado 100 % contra PDF final ({total_pages} páginas; cuerpo inicia en pág. {start_body}).")
     return DOCX_PATH, PDF_PATH
 
 

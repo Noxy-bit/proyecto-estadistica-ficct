@@ -1,0 +1,31 @@
+
+ANALISIS EJECUTADO
+Respuestas: 31 
+Pendientes de revision: 2 
+
+   variable n_validos n_faltantes     media mediana desviacion
+       edad        31           0 19.419355      19   1.962553
+       dias        31           0  5.258065       5   1.031754
+ tiempo_min        31           0 43.145161      45  30.664092
+   gasto_bs        31           0 18.161290      10  18.772936
+
+TABLAS Y TEXTO: /tmp/r_evidencia_n31/resultados/20261213_164516_160421605efb8 
+GRAFICOS: /tmp/r_evidencia_n31/graficos/20261213_164516_160421605efb8 
+
+=== PROBABILIDADES ===
+            evento casos_favorables casos_referencia probabilidad porcentaje
+       P(A): tarde               22               31    0.7096774   70.96774
+ P(no A): no tarde                9               31    0.2903226   29.03226
+       P(B): micro               28               31    0.9032258   90.32258
+          P(A y B)               21               31    0.6774194   67.74194
+          P(A o B)               29               31    0.9354839   93.54839
+       P(A dado B)               21               28    0.7500000   75.00000
+       P(B dado A)               21               22    0.9545455   95.45455
+
+=== REGRESIONES ===
+      modelo n_usados
+   Logistica       31
+ Exponencial       30
+                                                                         estado
+               Ajustado de forma exploratoria; no validado fuera de la muestra.
+ Ajustado exploratorio: revisar residuos antes de aceptar la forma exponencial.
