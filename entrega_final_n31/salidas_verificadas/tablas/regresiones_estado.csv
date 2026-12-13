@@ -1,0 +1,3 @@
+"modelo","n_usados","estado"
+"Logistica",31,"Ajustado de forma exploratoria; no validado fuera de la muestra."
+"Exponencial",30,"Ajustado exploratorio: revisar residuos antes de aceptar la forma exponencial."

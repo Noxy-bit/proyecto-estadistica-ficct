@@ -1,0 +1,48 @@
+DOS TIPOS DE REGRESION: EXPLICACION Y APLICACION
+Los ajustes siguientes son exploratorios, no modelos validados para predecir fuera de esta muestra.
+Conservar cautela por la muestra voluntaria, su tamano y los tiempos pendientes de confirmar.
+
+1. REGRESION LOGISTICA BINARIA
+Definicion y proposito: estima la probabilidad de un resultado de dos categorias.
+Modelo: p=1/(1+exp(-(b0+b1*x))); x=tiempo de ida en unidades de 10 minutos.
+Aplicacion: resultados Si/No, como reportar una tardanza, aprobar o abandonar un curso.
+Ejemplo del proyecto: Y=haber reportado tardanza por transporte en el ultimo mes (Si=1, No=0).
+Variable independiente X=tiempo habitual de ida; se usa un predictor por el pequeno tamano de muestra.
+Interpretacion: b1 es el cambio del logaritmo de las odds por 10 minutos; exp(b1) es la razon de odds.
+Odds=p/(1-p). Una razon de odds no equivale a un aumento igual en puntos porcentuales.
+Una probabilidad ajustada describe reportar tardanza en el periodo preguntado, no llegar tarde manana.
+Datos completos: 31; Si=22; No=9; excluidos por falta de datos=0.
+Ajustado de forma exploratoria; no validado fuera de la muestra.
+Ecuacion estimada: log(p/(1-p)) = 0.7649 + 0.0303 * tiempo10.
+Por 10 minutos adicionales, las odds ajustadas se multiplican por 1.0308.
+En el tiempo mediano de esta muestra (45.0000 min), la probabilidad ajustada es 71.1198%.
+Los errores estandar y p-valores de la tabla son aproximaciones del modelo; no corrigen sesgo de seleccion.
+
+2. REGRESION EXPONENCIAL CON ERROR MULTIPLICATIVO
+Definicion y proposito: representa una respuesta positiva cuyo nivel cambia multiplicativamente.
+Modelo: log(Y)=a+b*x+error; al volver a la escala original, la curva es exp(a+b*x).
+Aplicacion: crecimiento o decrecimiento proporcional; debe comprobarse si esa forma describe los datos.
+Ejemplo contextualizado con la encuesta: Y=gasto semanal en Bs, X=tiempo de ida en unidades de 10 minutos.
+Se explora si los viajes mas largos se asocian con un cambio proporcional del gasto; no se presupone que asi sea.
+Interpretacion: exp(b) multiplica la media geometrica condicional del gasto por 10 minutos adicionales.
+El cambio porcentual es 100*(exp(b)-1). exp(a) corresponde a X=0, posiblemente fuera del rango observado.
+exp(a+b*x) es la curva geometrica; representa la mediana condicional si el error logaritmico tiene mediana cero.
+La media aritmetica requiere retransformar con correccion: usamos el factor de smearing medio exp(residuo).
+Esa correccion supone una distribucion del error multiplicativo comparable a lo largo de X.
+Los gastos cero se conservan en descriptiva, pero quedan fuera de este modelo porque log(0) no existe.
+Pares positivos completos usados: 30; excluidos del modelo: 1.
+Ajustado exploratorio: revisar residuos antes de aceptar la forma exponencial.
+Ecuacion: log(gasto semanal) = 1.9050 + 0.1329 * tiempo10.
+Cambio geometrico estimado por 10 minutos adicionales: 14.2156%.
+R cuadrado en ESCALA LOGARITMICA: 0.1707; factor de smearing: 1.4428.
+El R cuadrado no corresponde a la variabilidad del gasto en su escala original.
+La dispersion por medio de transporte, dias de asistencia y otras variables puede limitar este ajuste.
+En el grafico de residuos, patrones o variacion desigual cuestionan el modelo.
+
+ALCANCE DE LA ENTREGA
+La documentacion debe contener definicion, ambito, variables del ejemplo e interpretacion de ambos modelos.
+El programa respalda esa explicacion con coeficientes y graficos cuando los datos permiten ajustar.
+Ningun ajuste garantiza causalidad ni una buena capacidad predictiva.
+No se comparan el R cuadrado logaritmico de la exponencial y medidas de la logistica como si fueran iguales.
+Fuentes tecnicas: https://stat.ethz.ch/R-manual/R-devel/library/stats/html/glm.html
+https://stat.ethz.ch/R-manual/R-devel/library/stats/html/lm.html

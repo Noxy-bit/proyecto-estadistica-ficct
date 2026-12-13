@@ -1,0 +1,9 @@
+"trafico","tarde","Freq"
+"Bajo","Si",1
+"Normal","Si",10
+"Alto","Si",9
+"Muy alto","Si",2
+"Bajo","No",1
+"Normal","No",5
+"Alto","No",3
+"Muy alto","No",0

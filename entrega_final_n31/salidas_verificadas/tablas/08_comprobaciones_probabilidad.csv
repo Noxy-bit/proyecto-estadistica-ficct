@@ -1,0 +1,6 @@
+"calculo","valor"
+"Union: P(A)+P(B)-P(A y B)",0.935483870967742
+"Bayes: P(A dado B)",0.75
+"Producto P(A)*P(B)",0.640998959417274
+"Interseccion P(A y B)",0.67741935483871
+"Diferencia descriptiva interseccion-producto",0.0364203954214359

@@ -1,11 +1,22 @@
 # Análisis Estadístico del Transporte Estudiantil — FICCT (UAGRM)
 
-> ### Acceso rápido para estudiar y probar en vivo
-> - **Página web interactiva en vivo (Vercel):** [https://proyecto-estadistica-ficct.vercel.app](https://proyecto-estadistica-ficct.vercel.app)
-> - **Documentos listos en PDF para estudiar y entregar:**
->   1. [docs/Informe_Final_Transporte_FICCT_APA7.pdf](docs/Informe_Final_Transporte_FICCT_APA7.pdf) — Informe final APA 7
->   2. [docs/Guia_Defensa_4_Integrantes.pdf](docs/Guia_Defensa_4_Integrantes.pdf) — Guía de estudio y reparto de defensa
->   3. [docs/Codigo_Completo_Explicado.pdf](docs/Codigo_Completo_Explicado.pdf) — Documento de todo el código explicado
+> ### Entrega oficial vigente (`n = 31`) — Única fuente de verdad para la defensa final
+> - **Carpeta oficial vigente:** [`entrega_final_n31/`](entrega_final_n31/) (corte real de encuesta con `n = 31` respuestas).
+> - **Contexto y especificaciones para continuar el desarrollo:** [`entrega_final_n31/CONTEXTO_OFICIAL_DEVIN.md`](entrega_final_n31/CONTEXTO_OFICIAL_DEVIN.md)
+> - **Aplicación R + Shiny oficial (`n = 31`):** [`entrega_final_n31/r_shiny/proyecto_shiny.R`](entrega_final_n31/r_shiny/proyecto_shiny.R)
+> - **Dataset original oficial (`n = 31`):** [`entrega_final_n31/datos/encuesta_original_31.csv`](entrega_final_n31/datos/encuesta_original_31.csv)
+> - **Salidas verificadas (`n = 31`):** [`entrega_final_n31/salidas_verificadas/`](entrega_final_n31/salidas_verificadas/)
+> - **Informe base actualizado (`n = 31`):** [`entrega_final_n31/informe_base/Informe_actualizado_Transporte_FICCT_APA7.pdf`](entrega_final_n31/informe_base/Informe_actualizado_Transporte_FICCT_APA7.pdf)
+
+---
+
+> ### Referencia histórica v1 (`n = 54`) — Demo web Vercel y documentos previos
+> Los archivos originales de la raíz (`web/`, `data/`, `src/`, `scripts/`, `output/`, `docs/`, `app.py`) corresponden a la **referencia v1 (`n = 54`)** y se mantienen intactos para preservar el despliegue estático en Vercel. **No deben mezclarse con los resultados de `entrega_final_n31/` (`n = 31`).**
+> - **Página web interactiva en vivo (Vercel, referencia v1 `n = 54`):** [https://proyecto-estadistica-ficct.vercel.app](https://proyecto-estadistica-ficct.vercel.app)
+> - **Documentos de referencia v1 (`n = 54`):**
+>   1. [docs/Informe_Final_Transporte_FICCT_APA7.pdf](docs/Informe_Final_Transporte_FICCT_APA7.pdf) — Informe APA 7 (v1)
+>   2. [docs/Guia_Defensa_4_Integrantes.pdf](docs/Guia_Defensa_4_Integrantes.pdf) — Guía de estudio y reparto de defensa (v1)
+>   3. [docs/Codigo_Completo_Explicado.pdf](docs/Codigo_Completo_Explicado.pdf) — Documento de código explicado (v1)
 
 Proyecto final de la asignatura **Probabilidad y Estadística I (MAT 202)**  
 **Facultad:** Ingeniería en Ciencias de la Computación y Telecomunicaciones (FICCT - UAGRM)  

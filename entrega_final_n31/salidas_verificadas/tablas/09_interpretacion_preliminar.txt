@@ -1,0 +1,37 @@
+ANALISIS PRELIMINAR DEL TRANSPORTE ESTUDIANTIL FICCT
+Archivo: encuesta_original_31.csv
+Ejecucion: 2026-12-13 11:31:08.837914
+Respuestas importadas: 31
+Copia original: datos/original_fcf028c439b8.csv
+
+TRATAMIENTO DE DATOS
+Los intervalos numericos de tiempo y gasto se representan por su punto medio.
+Se conservan las respuestas originales y el registro de transformaciones.
+Los valores 1 y 2 de tiempo se mantienen como minutos, pendientes de confirmar.
+Los datos faltantes se excluyen SOLO de los calculos que requieren esa variable.
+No se eliminan automaticamente valores extremos ni posibles duplicados.
+Observaciones pendientes: 2
+
+MEDIDAS DESCRIPTIVAS
+edad: n valido = 31; media = 19.42; mediana = 19.00; moda = 18; desviacion = 1.96.
+dias: n valido = 31; media = 5.26; mediana = 5.00; moda = 5; desviacion = 1.03.
+tiempo_min: n valido = 31; media = 43.15; mediana = 45.00; moda = 60; desviacion = 30.66.
+gasto_bs: n valido = 31; media = 18.16; mediana = 10.00; moda = 10; desviacion = 18.77.
+
+INTERPRETACIONES PRELIMINARES
+De 31 respuestas validas sobre tardanza, 22 reportaron al menos una durante el ultimo mes (70.97%).
+Entre quienes usan micro o bus y respondieron sobre tardanza, 21 de 28 reportaron tardanza (75.00%).
+La mediana representa el valor central; la media puede cambiar por valores extremos.
+Los diagramas de cajas senalan valores extremos, que no son necesariamente errores.
+Las probabilidades conjuntas se calculan sobre respuestas completas de transporte y tardanza.
+Las relaciones observadas no demuestran causas ni dependencia en toda la poblacion.
+
+CRITERIOS Y LIMITES
+Varianza y desviacion muestrales: denominador n-1. Cuantiles: type=7 de R.
+Sturges: k=techo(1+log2(n valido)); amplitud redondeada hacia arriba.
+Las medidas descriptivas se calculan con datos individuales, no marcas de clase.
+CV=100*desviacion/media; Pearson As2=3*(media-mediana)/desviacion.
+Los porcentajes de frecuencias usan datos validos; se informa el numero faltante.
+La muestra voluntaria describe principalmente a quienes respondieron.
+No se calcula un margen de error poblacional como si hubiera muestreo aleatorio.
+Consultar 10_explicacion_regresiones.txt. Pendiente: revision de resultados, conclusiones finales y defensa.

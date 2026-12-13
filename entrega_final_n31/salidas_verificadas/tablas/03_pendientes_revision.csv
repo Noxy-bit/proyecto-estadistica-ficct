@@ -1,0 +1,3 @@
+"id","variable","original","usado","estado","motivo"
+2,"tiempo_min","2","2","CONFIRMAR","Se conserva en minutos; confirmar si el encuestado quiso decir horas"
+16,"tiempo_min","1","1","CONFIRMAR","Se conserva en minutos; confirmar si el encuestado quiso decir horas"
