@@ -28,6 +28,7 @@ from docx import Document
 from docx.shared import Cm, Pt, RGBColor
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.enum.table import WD_TABLE_ALIGNMENT, WD_CELL_VERTICAL_ALIGNMENT
+from docx.enum.section import WD_SECTION
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 
@@ -214,7 +215,7 @@ def set_table_borders(table):
         el.set(qn("w:color"), color)
 
 
-def set_run_font(run, size=12, bold=None, italic=None, font=FONT):
+def set_run_font(run, size=12, bold=None, italic=None, font=FONT, color_rgb=None):
     run.font.name = font
     run._element.rPr.rFonts.set(qn("w:eastAsia"), font)
     run.font.size = Pt(size)
@@ -222,12 +223,43 @@ def set_run_font(run, size=12, bold=None, italic=None, font=FONT):
         run.bold = bold
     if italic is not None:
         run.italic = italic
+    if color_rgb is not None:
+        run.font.color.rgb = color_rgb
 
 
-def para_text(paragraph, text, size=12, bold=False, italic=False):
+def para_text(paragraph, text, size=12, bold=False, italic=False, color_rgb=None):
     run = paragraph.add_run(text)
-    set_run_font(run, size=size, bold=bold, italic=italic)
+    set_run_font(run, size=size, bold=bold, italic=italic, color_rgb=color_rgb)
     return run
+
+
+def set_section_page_borders(section, double_color=None, space=18):
+    """Aplica o desactiva w:pgBorders en una sección específica respetando el orden OOXML."""
+    sectPr = section._sectPr
+    existing = sectPr.find(qn("w:pgBorders"))
+    if existing is not None:
+        sectPr.remove(existing)
+    pgBorders = OxmlElement("w:pgBorders")
+    if double_color:
+        pgBorders.set(qn("w:offsetFrom"), "text")
+        for edge in ("top", "left", "bottom", "right"):
+            el = OxmlElement(f"w:{edge}")
+            el.set(qn("w:val"), "double")
+            el.set(qn("w:sz"), "6")
+            el.set(qn("w:space"), str(space))
+            el.set(qn("w:color"), double_color)
+            pgBorders.append(el)
+    else:
+        for edge in ("top", "left", "bottom", "right"):
+            el = OxmlElement(f"w:{edge}")
+            el.set(qn("w:val"), "none")
+            pgBorders.append(el)
+    # Insertar justo después de pgMar (o pgSz) para cumplir el esquema OOXML
+    pgMar = sectPr.find(qn("w:pgMar"))
+    if pgMar is not None:
+        pgMar.addnext(pgBorders)
+    else:
+        sectPr.append(pgBorders)
 
 
 def add_page_field(paragraph):
@@ -247,16 +279,17 @@ def add_page_field(paragraph):
 
 def configurar_documento():
     doc = Document()
-    sec = doc.sections[0]
-    sec.page_width = Cm(21.59)
-    sec.page_height = Cm(27.94)
-    sec.top_margin = Cm(2.54)
-    sec.bottom_margin = Cm(2.54)
-    sec.right_margin = Cm(2.54)
-    sec.left_margin = Cm(3.5)
-    sec.header_distance = Cm(1.27)
-    sec.footer_distance = Cm(1.27)
-    sec.different_first_page_header_footer = True
+    sec0 = doc.sections[0]
+    sec0.page_width = Cm(21.59)
+    sec0.page_height = Cm(27.94)
+    sec0.top_margin = Cm(2.2)
+    sec0.bottom_margin = Cm(2.2)
+    sec0.right_margin = Cm(2.54)
+    sec0.left_margin = Cm(3.5)
+    sec0.header_distance = Cm(1.27)
+    sec0.footer_distance = Cm(1.27)
+    sec0.different_first_page_header_footer = False
+    set_section_page_borders(sec0, double_color="1B365D", space=16)
 
     styles = doc.styles
     for name in ["Normal", "Heading 1", "Heading 2", "Heading 3", "Title"]:
@@ -304,10 +337,6 @@ def configurar_documento():
     styles["Heading 3"].paragraph_format.keep_together = True
     styles["Heading 3"].paragraph_format.widow_control = True
 
-    header = sec.header
-    hp = header.paragraphs[0]
-    hp.alignment = WD_ALIGN_PARAGRAPH.RIGHT
-    add_page_field(hp)
     return doc
 
 
@@ -476,65 +505,178 @@ def add_figure(doc, number, title, path, note, width_cm=14.8, force_page_break=F
     add_note(doc, note)
 
 
-def portada(doc):
-    tbl = doc.add_table(rows=1, cols=2)
-    tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
-    tbl.autofit = False
-    for row in tbl.rows:
-        prevent_row_split(row)
-    left, right = tbl.rows[0].cells
-    for c in (left, right):
-        c.vertical_alignment = WD_CELL_VERTICAL_ALIGNMENT.CENTER
-        set_cell_margins(c, 0, 0, 0, 0)
-    p = left.paragraphs[0]
-    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    p.add_run().add_picture(str(ASSETS / "logo_uagrm_2.png"), width=Cm(2.65))
-    p = right.paragraphs[0]
-    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    p.add_run().add_picture(str(ASSETS / "logo_ficct_blanco.png"), width=Cm(2.05))
+def _set_cell_border(cell, **edges):
+    tcPr = cell._tc.get_or_add_tcPr()
+    tcBorders = tcPr.first_child_found_in("w:tcBorders")
+    if tcBorders is None:
+        tcBorders = OxmlElement("w:tcBorders")
+        tcPr.append(tcBorders)
+    for edge, spec in edges.items():
+        el = tcBorders.find(qn(f"w:{edge}"))
+        if el is None:
+            el = OxmlElement(f"w:{edge}")
+            tcBorders.append(el)
+        val, sz, color = spec
+        el.set(qn("w:val"), val)
+        el.set(qn("w:sz"), str(sz))
+        el.set(qn("w:space"), "0")
+        el.set(qn("w:color"), color)
 
-    def line(text, size=12, bold=False, before=0, after=0, italic=False):
-        p = doc.add_paragraph()
-        p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        p.paragraph_format.line_spacing = 1
-        p.paragraph_format.space_before = Pt(before)
-        p.paragraph_format.space_after = Pt(after)
-        para_text(p, text, size, bold=bold, italic=italic)
-        return p
 
-    line("UNIVERSIDAD AUTÓNOMA GABRIEL RENÉ MORENO", 12, True, before=12)
-    line("FACULTAD DE INGENIERÍA EN CIENCIAS DE LA COMPUTACIÓN Y TELECOMUNICACIONES", 11, True)
-    line("PROBABILIDAD Y ESTADÍSTICA I — MAT 202", 12, True, before=14)
-    line("GRUPO SC", 12, True)
-    line("Transporte estudiantil en la FICCT–UAGRM", 17, True, before=24)
-    line("Análisis descriptivo, probabilidades y dos modelos de regresión no lineal", 13, italic=True)
-    line("Informe final — corte oficial n = 31", 11, italic=True, before=8)
-    line("Docente", 11, True, before=20)
-    line("Ing. Diego Antequera Virhuez", 12)
-    line("Integrantes", 11, True, before=16)
-
-    datos = [
-        ("Saul Pedrazas Yepez", "226017885"),
-        ("Oscar Alejandro Nava Orihuela", "226037215"),
-        ("Matías Cesar Montaño Salamanca", "226037150"),
-        ("Fabricio Lupati Azurduy", "226111652"),
-    ]
-    t = doc.add_table(rows=1, cols=2)
+def _add_hr_rule(doc, width_cm, color_hex, sz=10, before=8, after=8):
+    t = doc.add_table(rows=1, cols=1)
     t.alignment = WD_TABLE_ALIGNMENT.CENTER
     t.autofit = False
-    for i, h in enumerate(["Nombre completo", "Registro"]):
-        t.rows[0].cells[i].width = Cm(9.0 if i == 0 else 4.2)
-        write_cell(t.rows[0].cells[i], h, size=10.5, bold=True, align=WD_ALIGN_PARAGRAPH.CENTER)
-    for nombre, reg in datos:
-        row = t.add_row()
+    cell = t.rows[0].cells[0]
+    cell.width = Cm(width_cm)
+    set_cell_margins(cell, top=0, start=0, bottom=0, end=0)
+    _set_cell_border(
+        cell,
+        top=("nil", 0, "auto"),
+        left=("nil", 0, "auto"),
+        right=("nil", 0, "auto"),
+        bottom=("single", sz, color_hex),
+    )
+    p = cell.paragraphs[0]
+    p.paragraph_format.line_spacing = 1
+    p.paragraph_format.space_before = Pt(before)
+    p.paragraph_format.space_after = Pt(after)
+    p.add_run("").font.size = Pt(1)
+
+
+def portada(doc):
+    NAVY = RGBColor(0x1B, 0x36, 0x5D)
+    DARK = RGBColor(0x11, 0x18, 0x27)
+    BODY_C = RGBColor(0x1F, 0x29, 0x37)
+    MUTED = RGBColor(0x4B, 0x55, 0x63)
+    LIGHT_M = RGBColor(0x6B, 0x72, 0x80)
+
+    def line(text, size=12, bold=False, before=0, after=0, italic=False, color=BODY_C):
+        p = doc.add_paragraph()
+        p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        p.paragraph_format.line_spacing = 1.15
+        p.paragraph_format.space_before = Pt(before)
+        p.paragraph_format.space_after = Pt(after)
+        p.paragraph_format.widow_control = True
+        para_text(p, text, size, bold=bold, italic=italic, color_rgb=color)
+        return p
+
+    # 1. Encabezado institucional
+    line("UNIVERSIDAD AUTÓNOMA GABRIEL RENÉ MORENO", 14.5, True, before=6, after=3, color=NAVY)
+    line("FACULTAD DE INGENIERÍA EN CIENCIAS DE LA COMPUTACIÓN Y TELECOMUNICACIONES", 11, True, after=3, color=BODY_C)
+    line("CARRERA DE INGENIERÍA INFORMÁTICA", 10.5, False, after=6, color=MUTED)
+    _add_hr_rule(doc, width_cm=12.0, color_hex="1B365D", sz=10, before=0, after=2)
+
+    # 2. Solo logo oficial FICCT al centro (sin logo UAGRM)
+    p_logo = doc.add_paragraph()
+    p_logo.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    p_logo.paragraph_format.line_spacing = 1
+    p_logo.paragraph_format.space_before = Pt(22)
+    p_logo.paragraph_format.space_after = Pt(18)
+    p_logo.add_run().add_picture(str(ASSETS / "logo_ficct_blanco.png"), height=Cm(5.1))
+
+    # 3. Bloque de título
+    line("INFORME FINAL — CORTE OFICIAL n = 31", 10, True, before=2, after=6, color=LIGHT_M)
+    line("TRANSPORTE ESTUDIANTIL EN LA FICCT–UAGRM", 15.5, True, after=6, color=DARK)
+    line("Análisis descriptivo, probabilidades y dos modelos de regresión no lineal", 11, italic=True, after=8, color=MUTED)
+    _add_hr_rule(doc, width_cm=6.5, color_hex="9CA3AF", sz=6, before=0, after=2)
+
+    # Espaciador antes de la tabla institucional
+    sp_mid = doc.add_paragraph()
+    sp_mid.paragraph_format.line_spacing = 1
+    sp_mid.paragraph_format.space_before = Pt(18)
+    sp_mid.paragraph_format.space_after = Pt(0)
+
+    # 4. Tabla estructurada institucional y equipo (3 columnas, sin bordes verticales)
+    integrantes = [
+        ("Saul Pedrazas Yepez", "Reg. 226017885"),
+        ("Oscar Alejandro Nava Orihuela", "Reg. 226037215"),
+        ("Matías Cesar Montaño Salamanca", "Reg. 226037150"),
+        ("Fabricio Lupati Azurduy", "Reg. 226111652"),
+    ]
+    rows_meta = [
+        ("MATERIA:", "Probabilidad y Estadística I — MAT 202"),
+        ("GRUPO:", "SC"),
+        ("DOCENTE:", "Ing. Diego Antequera Virhuez"),
+    ]
+    total_rows = len(rows_meta) + len(integrantes)
+    t = doc.add_table(rows=total_rows, cols=3)
+    t.alignment = WD_TABLE_ALIGNMENT.CENTER
+    t.autofit = False
+    col_widths = [Cm(3.1), Cm(8.0), Cm(3.1)]
+
+    def fmt_cover_cell(cell, text, size=10.5, bold=False, color=BODY_C, align=WD_ALIGN_PARAGRAPH.LEFT, top_pad=75, bot_pad=75):
+        cell.vertical_alignment = WD_CELL_VERTICAL_ALIGNMENT.CENTER
+        set_cell_margins(cell, top=top_pad, start=100, bottom=bot_pad, end=100)
+        p = cell.paragraphs[0]
+        p.alignment = align
+        p.paragraph_format.line_spacing = 1.15
+        p.paragraph_format.space_before = Pt(0)
+        p.paragraph_format.space_after = Pt(0)
+        for r in list(p.runs):
+            r._element.getparent().remove(r._element)
+        para_text(p, text, size=size, bold=bold, color_rgb=color)
+
+    for r_idx, (etiq, val) in enumerate(rows_meta):
+        row = t.rows[r_idx]
         prevent_row_split(row)
-        row.cells[0].width = Cm(9.0)
-        row.cells[1].width = Cm(4.2)
-        write_cell(row.cells[0], nombre, size=10.5)
-        write_cell(row.cells[1], reg, size=10.5, align=WD_ALIGN_PARAGRAPH.CENTER)
-    set_table_borders(t)
-    line("Santa Cruz de la Sierra, Bolivia", 11, before=18)
-    line("Diciembre de 2026", 11)
+        c0, c1, c2 = row.cells
+        c0.width, c1.width, c2.width = col_widths
+        c1.merge(c2)
+        c1.width = col_widths[1] + col_widths[2]
+        fmt_cover_cell(c0, etiq, size=10, bold=True, color=NAVY)
+        fmt_cover_cell(c1, val, size=10.5, bold=False, color=BODY_C)
+        top_b = ("single", 12, "1B365D") if r_idx == 0 else ("single", 4, "E5E7EB")
+        bot_b = ("single", 4, "E5E7EB")
+        for cell in (c0, c1):
+            _set_cell_border(cell, top=top_b, bottom=bot_b, left=("nil", 0, "auto"), right=("nil", 0, "auto"))
+
+    start_int = len(rows_meta)
+    for k, (nombre, reg) in enumerate(integrantes):
+        r_idx = start_int + k
+        row = t.rows[r_idx]
+        prevent_row_split(row)
+        c0, c1, c2 = row.cells
+        c0.width, c1.width, c2.width = col_widths
+        fmt_cover_cell(c0, "INTEGRANTES:" if k == 0 else "", size=10, bold=True, color=NAVY, top_pad=75 if k == 0 else 45, bot_pad=45)
+        fmt_cover_cell(c1, nombre, size=10.5, bold=False, color=BODY_C, top_pad=75 if k == 0 else 45, bot_pad=75 if k == len(integrantes) - 1 else 45)
+        fmt_cover_cell(c2, reg, size=10.5, bold=False, color=MUTED, align=WD_ALIGN_PARAGRAPH.RIGHT, top_pad=75 if k == 0 else 45, bot_pad=75 if k == len(integrantes) - 1 else 45)
+        top_b = ("single", 4, "E5E7EB") if k == 0 else ("nil", 0, "auto")
+        bot_b = ("single", 12, "1B365D") if k == len(integrantes) - 1 else ("nil", 0, "auto")
+        _set_cell_border(c1, top=top_b, bottom=bot_b, left=("nil", 0, "auto"), right=("nil", 0, "auto"))
+        _set_cell_border(c2, top=top_b, bottom=bot_b, left=("nil", 0, "auto"), right=("nil", 0, "auto"))
+        _set_cell_border(c0, top=("single", 4, "E5E7EB") if k == 0 else ("nil", 0, "auto"),
+                         bottom=("single", 12, "1B365D") if k == len(integrantes) - 1 else ("nil", 0, "auto"),
+                         left=("nil", 0, "auto"), right=("nil", 0, "auto"))
+
+    # Unir verticalmente la etiqueta INTEGRANTES: alineada arriba
+    lbl_cell = t.cell(start_int, 0)
+    lbl_cell.merge(t.cell(total_rows - 1, 0))
+    lbl_cell.vertical_alignment = WD_CELL_VERTICAL_ALIGNMENT.TOP
+    _set_cell_border(lbl_cell, top=("single", 4, "E5E7EB"), bottom=("single", 12, "1B365D"), left=("nil", 0, "auto"), right=("nil", 0, "auto"))
+
+    # 5. Pie institucional anclado abajo al centro
+    line("Santa Cruz de la Sierra – Bolivia", 11.5, True, before=64, after=3, color=BODY_C)
+    line("Diciembre de 2026", 11, False, before=0, after=0, color=MUTED)
+
+    # Salto de sección aislado: la Sección 1 (págs. 2+) no tiene marco y numera desde 2
+    sec1 = doc.add_section(WD_SECTION.NEW_PAGE)
+    sec1.page_width = Cm(21.59)
+    sec1.page_height = Cm(27.94)
+    sec1.top_margin = Cm(2.54)
+    sec1.bottom_margin = Cm(2.54)
+    sec1.right_margin = Cm(2.54)
+    sec1.left_margin = Cm(3.5)
+    sec1.header_distance = Cm(1.27)
+    sec1.footer_distance = Cm(1.27)
+    sec1.different_first_page_header_footer = False
+    set_section_page_borders(sec1, double_color=None)
+
+    sec1.header.is_linked_to_previous = False
+    sec1.footer.is_linked_to_previous = False
+    hp = sec1.header.paragraphs[0]
+    hp.alignment = WD_ALIGN_PARAGRAPH.RIGHT
+    add_page_field(hp)
 
 
 def construir_informe():
@@ -556,9 +698,9 @@ def construir_informe():
     doc = configurar_documento()
     portada(doc)
 
-    # Resumen
+    # Resumen (inicia en Sección 1 sin page_break_before adicional)
     p = doc.add_heading("Resumen", level=1)
-    p.paragraph_format.page_break_before = True
+    p.paragraph_format.page_break_before = False
     p.paragraph_format.space_before = Pt(0)
     add_body(doc,
         "El presente informe caracteriza el transporte estudiantil hacia la Facultad de Ingeniería en Ciencias de la "
