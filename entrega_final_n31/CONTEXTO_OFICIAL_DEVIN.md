@@ -44,6 +44,8 @@
 entrega_final_n31/
 ├── CONTEXTO_OFICIAL_DEVIN.md
 ├── assets/
+│   ├── logo_ficct_blanco.png
+│   ├── logo_ficct_negro.jpg
 │   └── logo_uagrm_2.png
 ├── datos/
 │   └── encuesta_original_31.csv
@@ -154,12 +156,12 @@ Resultados reproducidos directamente desde `entrega_final_n31/r_shiny/proyecto_s
 
 1. **Diapositivas web interactivas para exposición (~5 minutos):**
    - Construir una presentación web interactiva basada **exclusivamente** en los datos y salidas verificadas de `entrega_final_n31/` (`n = 31`).
-   - Incluir gráficos dinámicos con los datos reales (`n = 31`), controles/sliders interactivos para explorar la regresión logística y la regresión exponencial, una transición limpia hacia la demostración en vivo de **RStudio / Shiny** (`r_shiny/proyecto_shiny.R`) y un bloque final preparado para incrustar o reproducir el video demo.
+   - Incluir gráficos dinámicos con los datos reales (`n = 31`), controles/sliders interactivos para explorar la regresión logística y la regresión exponencial, el logo FICCT en tema oscuro (`assets/logo_ficct_negro.jpg`), una transición limpia hacia la demostración en vivo de **RStudio / Shiny** (`r_shiny/proyecto_shiny.R`) y un bloque final preparado para incrustar o reproducir el video demo.
 
 2. **Documento final APA 7 listo para empastar:**
    - Tomar como base `informe_base/Informe_actualizado_Transporte_FICCT_APA7.pdf` y generar la versión definitiva lista para impresión y empastado.
    - Aplicar márgenes APA 7 con margen adicional de encuadernación.
-   - Diseñar portada institucional completa con los logos de **UAGRM** (`assets/logo_uagrm_2.png`) y **FICCT**.
+   - Diseñar portada institucional completa con los logos de **UAGRM** (`assets/logo_uagrm_2.png`) y **FICCT** (`assets/logo_ficct_blanco.png`).
    - Corregir la **Tabla 2** agregando explícitamente el registro **ID 25** (`gasto_bs`: `10-15bs` → `12.5 Bs`, `APROXIMADO`).
    - Eliminar cualquier nota de borrador interno o referencia a revisiones preliminares no destinadas al lector final.
    - Incorporar gráficos limpios en alta resolución correspondientes a `n = 31` y un **código QR del repositorio** (`https://github.com/Noxy-bit/proyecto-estadistica-ficct`) que incluya una imagen de gatito en el centro.
