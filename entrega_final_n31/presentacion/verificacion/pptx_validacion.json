@@ -1,0 +1,13 @@
+{
+  "slides": 8,
+  "ancho_16_9": [
+    12191695,
+    6858000
+  ],
+  "hyperlink_video_local": true,
+  "notas_orador_asignadas_2_por_integrante": 8,
+  "size_bytes": 1665486,
+  "pdf_render_paginas": 8,
+  "graficos_matplotlib_300dpi": true,
+  "revision_visual": "sin textos encimados ni imágenes fuera de tarjeta en láminas 1-8"
+}

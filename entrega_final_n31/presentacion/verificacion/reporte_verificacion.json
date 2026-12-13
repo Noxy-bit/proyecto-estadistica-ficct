@@ -1,13 +1,16 @@
 {
   "file_mode": {
-    "url": "file:///home/noxy/proyecto-estadistica/entrega_final_n31/presentacion/index.html",
+    "url": "file:///home/ubuntu/repos/proyecto-estadistica-ficct/entrega_final_n31/presentacion/index.html",
+    "total_láminas": 8,
     "láminas": [
       {
         "slide": 1,
         "scrollHeight": 768,
         "clientHeight": 768,
-        "scrollWidth": 1366,
+        "scrollWidth": 1601,
         "clientWidth": 1366,
+        "bodyScrollWidth": 1366,
+        "bodyClientWidth": 1366,
         "fuera": []
       },
       {
@@ -16,6 +19,8 @@
         "clientHeight": 768,
         "scrollWidth": 1366,
         "clientWidth": 1366,
+        "bodyScrollWidth": 1366,
+        "bodyClientWidth": 1366,
         "fuera": []
       },
       {
@@ -24,6 +29,8 @@
         "clientHeight": 768,
         "scrollWidth": 1366,
         "clientWidth": 1366,
+        "bodyScrollWidth": 1366,
+        "bodyClientWidth": 1366,
         "fuera": []
       },
       {
@@ -32,6 +39,8 @@
         "clientHeight": 768,
         "scrollWidth": 1366,
         "clientWidth": 1366,
+        "bodyScrollWidth": 1366,
+        "bodyClientWidth": 1366,
         "fuera": []
       },
       {
@@ -40,6 +49,8 @@
         "clientHeight": 768,
         "scrollWidth": 1366,
         "clientWidth": 1366,
+        "bodyScrollWidth": 1366,
+        "bodyClientWidth": 1366,
         "fuera": []
       },
       {
@@ -48,6 +59,8 @@
         "clientHeight": 768,
         "scrollWidth": 1366,
         "clientWidth": 1366,
+        "bodyScrollWidth": 1366,
+        "bodyClientWidth": 1366,
         "fuera": []
       },
       {
@@ -56,24 +69,48 @@
         "clientHeight": 768,
         "scrollWidth": 1366,
         "clientWidth": 1366,
+        "bodyScrollWidth": 1366,
+        "bodyClientWidth": 1366,
+        "fuera": []
+      },
+      {
+        "slide": 8,
+        "scrollHeight": 768,
+        "clientHeight": 768,
+        "scrollWidth": 1366,
+        "clientWidth": 1366,
+        "bodyScrollWidth": 1366,
+        "bodyClientWidth": 1366,
         "fuera": []
       }
     ],
     "interacciones": {
+      "ring_antes": "7 estudiantes",
+      "ring_despues": "5 estudiantes",
+      "modal_abierto": true,
+      "modal_cerrado": true,
+      "filas_limpieza": 16,
       "media_31": "43.15 min",
       "media_29": "46.02 min",
       "mediana_29": "45.00 min",
+      "freq_inicial": "Micro o bus",
+      "freq_despues": "Tráfico alto / muy alto",
+      "botones_probabilidad": 7,
       "P(A|B)": "75.00%",
       "P(A)": "70.97%",
-      "P(B|A)": "95.45%",
+      "P(A∪B)": "93.55%",
+      "Bayes": "75.00%",
+      "Bayes_formula": "P(A|B) = (21/22 × 22/31) ÷ 28/31 = 21/28 = 75.00%",
       "log_45": "71.12%",
       "log_90": "73.84%",
       "exp_geo_40": "Bs 11.43",
       "exp_corr_40": "Bs 16.50",
       "exp_geo_60": "Bs 14.92",
+      "codigo_shiny_incluye_fileInput": true,
+      "notas_N": true,
       "video": {
         "readyState": 4,
-        "duration": 50,
+        "duration": 60,
         "videoWidth": 1920,
         "videoHeight": 1080,
         "error": null
@@ -84,14 +121,17 @@
     "failed_requests": []
   },
   "http_mode": {
-    "url": "http://127.0.0.1:42043/index.html",
+    "url": "http://127.0.0.1:40837/index.html",
+    "total_láminas": 8,
     "láminas": [
       {
         "slide": 1,
         "scrollHeight": 768,
         "clientHeight": 768,
-        "scrollWidth": 1366,
+        "scrollWidth": 1601,
         "clientWidth": 1366,
+        "bodyScrollWidth": 1366,
+        "bodyClientWidth": 1366,
         "fuera": []
       },
       {
@@ -100,6 +140,8 @@
         "clientHeight": 768,
         "scrollWidth": 1366,
         "clientWidth": 1366,
+        "bodyScrollWidth": 1366,
+        "bodyClientWidth": 1366,
         "fuera": []
       },
       {
@@ -108,6 +150,8 @@
         "clientHeight": 768,
         "scrollWidth": 1366,
         "clientWidth": 1366,
+        "bodyScrollWidth": 1366,
+        "bodyClientWidth": 1366,
         "fuera": []
       },
       {
@@ -116,6 +160,8 @@
         "clientHeight": 768,
         "scrollWidth": 1366,
         "clientWidth": 1366,
+        "bodyScrollWidth": 1366,
+        "bodyClientWidth": 1366,
         "fuera": []
       },
       {
@@ -124,6 +170,8 @@
         "clientHeight": 768,
         "scrollWidth": 1366,
         "clientWidth": 1366,
+        "bodyScrollWidth": 1366,
+        "bodyClientWidth": 1366,
         "fuera": []
       },
       {
@@ -132,6 +180,8 @@
         "clientHeight": 768,
         "scrollWidth": 1366,
         "clientWidth": 1366,
+        "bodyScrollWidth": 1366,
+        "bodyClientWidth": 1366,
         "fuera": []
       },
       {
@@ -140,24 +190,48 @@
         "clientHeight": 768,
         "scrollWidth": 1366,
         "clientWidth": 1366,
+        "bodyScrollWidth": 1366,
+        "bodyClientWidth": 1366,
+        "fuera": []
+      },
+      {
+        "slide": 8,
+        "scrollHeight": 768,
+        "clientHeight": 768,
+        "scrollWidth": 1366,
+        "clientWidth": 1366,
+        "bodyScrollWidth": 1366,
+        "bodyClientWidth": 1366,
         "fuera": []
       }
     ],
     "interacciones": {
+      "ring_antes": "7 estudiantes",
+      "ring_despues": "5 estudiantes",
+      "modal_abierto": true,
+      "modal_cerrado": true,
+      "filas_limpieza": 16,
       "media_31": "43.15 min",
       "media_29": "46.02 min",
       "mediana_29": "45.00 min",
+      "freq_inicial": "Micro o bus",
+      "freq_despues": "Tráfico alto / muy alto",
+      "botones_probabilidad": 7,
       "P(A|B)": "75.00%",
       "P(A)": "70.97%",
-      "P(B|A)": "95.45%",
+      "P(A∪B)": "93.55%",
+      "Bayes": "75.00%",
+      "Bayes_formula": "P(A|B) = (21/22 × 22/31) ÷ 28/31 = 21/28 = 75.00%",
       "log_45": "71.12%",
       "log_90": "73.84%",
       "exp_geo_40": "Bs 11.43",
       "exp_corr_40": "Bs 16.50",
       "exp_geo_60": "Bs 14.92",
+      "codigo_shiny_incluye_fileInput": true,
+      "notas_N": true,
       "video": {
         "readyState": 4,
-        "duration": 50,
+        "duration": 60,
         "videoWidth": 1920,
         "videoHeight": 1080,
         "error": null
